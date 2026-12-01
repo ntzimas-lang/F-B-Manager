@@ -21,6 +21,7 @@ import SetPassword from './pages/SetPassword'
 import Admin from './pages/Admin'
 import Reports from './pages/Reports'
 import MyBusiness, { EmbeddedApp, EventsApp } from './pages/MyBusiness'
+import Barman from './pages/Barman'
 import Chrimatorroi from './pages/Chrimatorroi'
 import Pnl from './pages/Pnl'
 import Offers from './pages/Offers'
@@ -72,6 +73,7 @@ function Gate() {
           <Route path="/app/:id" element={<EmbeddedApp />} />
           <Route path="/events" element={<EventsApp />} />
           <Route path="/pnl" element={<Pnl />} />
+          <Route path="/barman" element={<Barman />} />
           <Route path="/chrimatorroi" element={<Chrimatorroi />} />
           <Route element={<Layout />}>
             <Route path="/dashboard" element={<Dashboard />} />

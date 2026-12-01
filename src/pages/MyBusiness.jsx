@@ -1,8 +1,8 @@
 import { useEffect, useState } from 'react'
 import { Link, Navigate, useParams } from 'react-router-dom'
 import { useAuth } from '../context/AuthContext'
-import { UtensilsCrossed, ClipboardList, Receipt, ChartColumn, CalendarDays, Calculator, Banknote, LayoutGrid } from 'lucide-react'
-const ICONS = { Banknote, UtensilsCrossed, ClipboardList, Receipt, ChartColumn, CalendarDays, Calculator }
+import { UtensilsCrossed, ClipboardList, Receipt, ChartColumn, CalendarDays, Calculator, Banknote, Wine, LayoutGrid } from 'lucide-react'
+const ICONS = { Wine, Banknote, UtensilsCrossed, ClipboardList, Receipt, ChartColumn, CalendarDays, Calculator }
 import { BUSINESS_APPS } from '../lib/businessApps'
 
 export default function MyBusiness() {
