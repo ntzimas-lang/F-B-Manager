@@ -111,6 +111,18 @@ td .flag{display:inline-block;width:7px;height:7px;border-radius:50%;background:
 .exp{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-top:14px;padding-top:14px;border-top:1px solid var(--line)}
 .exp .hint{margin:0}
 .empty{color:var(--mut);font-size:15px;padding:8px 0}
+.chips{display:flex;gap:6px;flex-wrap:wrap;margin:4px 0 12px}
+.chips button{min-height:36px;padding:4px 12px;font-size:14px}
+.chips button.on{background:var(--ink);color:var(--bg)}
+.iss{display:grid;grid-template-columns:78px minmax(0,1fr);gap:2px 10px;padding:9px 6px;border-bottom:1px solid var(--line);cursor:pointer;font-size:14px;border-radius:6px}
+.iss:hover{background:var(--bg)}
+.iss b{font-variant-numeric:tabular-nums}
+.iss .t{color:var(--mut);white-space:normal;word-break:break-word}
+.tag{display:inline-block;font-size:12px;font-weight:600;padding:1px 8px;border-radius:10px;margin-right:6px;background:var(--bg);color:var(--mut);border:1px solid var(--line)}
+.tag.r{color:var(--bad);border-color:var(--bad)}
+.rng{display:flex;gap:8px;flex-wrap:wrap}
+.rng button{min-height:36px;padding:4px 12px;font-size:14px;border-color:var(--bad);color:var(--bad)}
+tr.m{cursor:pointer}tr.m:hover{background:var(--bg)}
 .hide{display:none!important}
 .modal{position:fixed;inset:0;background:rgba(0,0,0,.45);display:flex;align-items:center;justify-content:center;padding:16px;z-index:9}
 .modal .box{background:var(--card);border-radius:14px;padding:18px;max-width:380px;width:100%}
@@ -123,7 +135,7 @@ td .flag{display:inline-block;width:7px;height:7px;border-radius:50%;background:
 <div class="wrap">
 <header>
   <div><h1>Ημερήσια Χρηματορροή</h1><div class="brand">NUEVO · Σύρος</div></div>
-  <div class="hdr-r"><button id="newB" class="pri">+ Νέα εγγραφή</button><nav class="tabs"><button data-go="pinakas" id="tb-pinakas">Πίνακας ελέγχου</button><button data-go="kataxorisi" id="tb-kataxorisi">Καταχώρηση</button><button data-go="istoriko" id="tb-istoriko">Ιστορικό</button></nav></div>
+  <div class="hdr-r"><button id="newB" class="pri">+ Νέα εγγραφή</button><nav class="tabs"><button data-go="pinakas" id="tb-pinakas">Πίνακας ελέγχου</button><button data-go="kataxorisi" id="tb-kataxorisi">Καταχώρηση</button><button data-go="istoriko" id="tb-istoriko">Ιστορικό</button><button data-go="leipei" id="tb-leipei">Τι λείπει</button></nav></div>
 </header>
 
 <main id="v-kataxorisi">
@@ -197,8 +209,24 @@ td .flag{display:inline-block;width:7px;height:7px;border-radius:50%;background:
   </section>
   <div class="two">
     <section class="card"><h2>Παραστατικά ανά προμηθευτή</h2><div id="sup"></div></section>
-    <section class="card"><h2>Σερβιτόροι</h2><div class="scroll"><table><thead><tr><th>Όνομα</th><th>Ημ.</th><th>Μετρητά</th><th>Κάρτες</th><th>Σύνολο</th></tr></thead><tbody id="wBody"></tbody></table></div></section>
+    <section class="card"><h2>Σερβιτόροι</h2><div class="scroll"><table><thead><tr><th>Όνομα</th><th>Ημ.</th><th>Μετρητά</th><th>Κάρτες</th><th>Σύνολο</th><th>Μ.Ο.</th></tr></thead><tbody id="wBody"></tbody></table></div></section>
   </div>
+  <div class="two" style="margin-top:14px">
+    <section class="card"><h2>Μέσος τζίρος ανά ημέρα εβδομάδας</h2><div class="hint" style="margin:0 0 10px">Όλες οι ημέρες με τζίρο</div><div id="wdAvg"></div></section>
+    <section class="card"><h2>Μεγαλύτερες δαπάνες του μήνα</h2><div id="bigEx"></div></section>
+  </div>
+  <section class="card" style="margin-top:14px"><h2>Πάγιο ταμείου ανά ημέρα</h2><div class="days" id="tillChart"></div></section>
+  <section class="card"><h2>Επισκόπηση μηνών</h2><div class="scroll"><table><thead><tr><th>Μήνας</th><th>Τζίρος</th><th>Μ.Ο. / ημ.</th><th>Κάρτες</th><th>Παραστατικά</th><th>Να συμπληρωθούν</th></tr></thead><tbody id="allM"></tbody></table></div></section>
+</main>
+
+<main id="v-leipei" class="hide">
+  <div class="kpis" id="lKpi"></div>
+  <section class="card" id="lRngBox"><h2>Ημέρες που λείπουν εντελώς</h2><div class="rng" id="lRng"></div></section>
+  <section class="card">
+    <h2>Όλα τα σημεία προσοχής</h2>
+    <div class="chips" id="lChips"></div>
+    <div id="lList"></div>
+  </section>
 </main>
 </div>
 
@@ -374,6 +402,7 @@ function renderLists(){
   document.querySelectorAll('.mon').forEach(i=>i.value=mon);
   if(view==='istoriko')drawHist();
   if(view==='pinakas')drawDash();
+  drawLeipei();
 }
 function drawHist(){
   const rows=monthRows(mon).reverse();
@@ -399,7 +428,13 @@ function drawDash(){
     ['Παραστατικά',F0(X),`<em>${T?Math.round(X/T*100):0}% του τζίρου</em>`],
     ['Καλύτερη ημέρα',best?F0(best.turnN):'—',best?`<em>${esc(wd(best.date)+' '+fmtD(best.date))}</em>`:''],
   ];
+  const ly=monthRows(addMon(mon,-12)),lyT=sum(ly,'turnN');
+  if(lyT){const p=(T-lyT)/lyT*100;k.splice(1,0,['Ίδιος μήνας πέρσι',F0(lyT),`<em class="${p>=0?'up':'dn'}">${p>=0?'+':''}${p.toFixed(0)}% φέτος</em>`])}
+  const tips=rows.reduce((t,r)=>t+(r.ex||[]).filter(x=>/^\s*tips?\b/i.test(x.n||'')).reduce((u,x)=>u+P(x.a),0),0);
+  if(tips)k.push(['Tips (από παραστατικά)',F0(tips),'<em>γραμμές Tips</em>']);
   if(missing)k.push(['Χωρίς τζίρο',String(missing),'<em class="dn">ημέρες να συμπληρωθούν</em>']);
+  const iss=issuesOf(rows).length;
+  if(iss)k.push(['Σημεία προσοχής',String(iss),'<em class="dn">δες «Τι λείπει»</em>']);
   $('kpis').innerHTML=k.map(([a,b,c])=>`<div class="kpi"><span>${a}</span><b>${esc(b)}</b>${c}</div>`).join('');
 
   const mx=Math.max(1,...rows.map(r=>r.turnN||0));
@@ -413,8 +448,76 @@ function drawDash(){
 
   const wm={};rows.forEach(r=>(r.ws||[]).forEach(w=>{const n=(w.n||'').trim();if(!n)return;const o=wm[n]||(wm[n]={d:0,c:0,k:0});o.d++;o.c+=P(w.c);o.k+=P(w.k)}));
   const wl=Object.entries(wm).sort((a,b)=>(b[1].c+b[1].k)-(a[1].c+a[1].k));
-  $('wBody').innerHTML=wl.length?wl.map(([n,o])=>`<tr><td>${esc(n)}</td><td>${o.d}</td><td>${esc(F0(o.c))}</td><td>${esc(F0(o.k))}</td><td><b>${esc(F0(o.c+o.k))}</b></td></tr>`).join(''):'<tr><td colspan="5" class="empty">Κανένας σερβιτόρος.</td></tr>';
+  $('wBody').innerHTML=wl.length?wl.map(([n,o])=>`<tr><td>${esc(n)}</td><td>${o.d}</td><td>${esc(F0(o.c))}</td><td>${esc(F0(o.k))}</td><td><b>${esc(F0(o.c+o.k))}</b></td><td>${esc(F0((o.c+o.k)/o.d))}</td></tr>`).join(''):'<tr><td colspan="6" class="empty">Κανένας σερβιτόρος.</td></tr>';
+
+  const wa=[0,0,0,0,0,0,0],wc=[0,0,0,0,0,0,0];
+  Object.values(all).forEach(r=>{if(r.turnN&&r.date){const i=new Date(r.date+'T12:00:00').getDay();wa[i]+=r.turnN;wc[i]++}});
+  const wavg=[1,2,3,4,5,6,0].map(i=>[['Δευτέρα','Τρίτη','Τετάρτη','Πέμπτη','Παρασκευή','Σάββατο','Κυριακή'][[1,2,3,4,5,6,0].indexOf(i)],wc[i]?wa[i]/wc[i]:0,wc[i]]);
+  const wmx=Math.max(1,...wavg.map(x=>x[1]));
+  $('wdAvg').innerHTML=wavg.map(([n,v,c])=>`<div class="hb"><span>${n} <em style="font-style:normal;color:var(--mut)">(${c} ημ.)</em></span><b>${esc(F0(v))}</b><div class="tr"><span style="width:${v/wmx*100}%"></span></div></div>`).join('');
+
+  const lines=[];rows.forEach(r=>(r.ex||[]).forEach(x=>{const a=P(x.a);if(a>0)lines.push([a,(x.n||'').trim()||'Χωρίς όνομα',r.date])}));
+  lines.sort((a,b)=>b[0]-a[0]);
+  $('bigEx').innerHTML=lines.length?lines.slice(0,8).map(([a,n,d])=>`<div class="hb"><span>${esc(n)} <em style="font-style:normal;color:var(--mut)">${esc(fmtD(d))}</em></span><b>${esc(F(a))}</b></div>`).join(''):'<div class="empty">Κανένα παραστατικό.</div>';
+
+  const tr=rows.filter(r=>r.turnN&&r.till);const tmx=Math.max(1,...tr.map(r=>P(r.till)));
+  $('tillChart').innerHTML=tr.length?tr.map(r=>`<div class="dr" data-d="${esc(r.date)}"><span>${esc(wd(r.date)+' '+r.date.slice(8))}</span><div class="tr"><span style="width:${P(r.till)/tmx*100}%;background:var(--ink)"></span></div><b>${esc(F0(P(r.till)))}</b></div>`).join(''):'<div class="empty">Καμία καταχώρηση.</div>';
+
+  const ms=[...new Set(Object.values(all).map(r=>(r.date||'').slice(0,7)).filter(Boolean))].sort().reverse();
+  $('allM').innerHTML=ms.map(m=>{const rr=monthRows(m),t=sum(rr,'turnN'),n=rr.filter(r=>r.turnN).length,k=sum(rr,'cardsN'),x=sum(rr,'exTot'),is=issuesOf(rr).filter(i=>i.cat<=2).length;
+    return`<tr class="m" data-m="${m}"><td>${esc(MN[+m.slice(5)-1]+' '+m.slice(0,4))}</td><td>${esc(F0(t))}</td><td>${esc(n?F0(t/n):'—')}</td><td>${t?Math.round(k/t*100):0}%</td><td>${t?Math.round(x/t*100):0}%</td><td>${is?'<span class="warn">'+is+'</span>':'—'}</td></tr>`}).join('');
 }
+$('allM').addEventListener('click',e=>{const tr=e.target.closest('tr.m');if(tr){mon=tr.dataset.m;renderLists();window.scrollTo(0,0)}});
+$('tillChart').addEventListener('click',e=>{const r=e.target.closest('.dr');if(r)openFrom(r.dataset.d)});
+
+/* ---------- Τι λείπει ---------- */
+const CATS={1:'Λείπει ημέρα',2:'Λείπουν στοιχεία',3:'Προσοχή / απόκλιση',4:'Δυσανάγνωστο'};
+const RX={
+ 2:/ΛΕΙΠΕΙ από τη φόρμα|Λείπ(ει|ουν)|κενά? στη φόρμα|κενός|κενή|δεν έχει σύνοψη|δεν αναγράφεται/i,
+ 3:/ΠΡΟΣΟΧΗ|δίνουν|διαφορά|απόκλιση|λείπουν αποσυρθέντα/i,
+ 4:/δυσανάγνωστ|διαβάστηκ/i};
+function snip(n,rx){
+  const parts=String(n||'').split(/(?<=\.)\s+/).filter(x=>rx.test(x));
+  const t=(parts[0]||'').trim();return t.length>150?t.slice(0,147)+'…':t;
+}
+function issuesOf(rows){
+  const out=[];
+  rows.forEach(r=>{
+    const n=r.notes||'';
+    if(/^ΛΕΙΠΕΙ ΗΜΕΡΑ/.test(n)){out.push({d:r.date,cat:1,t:'Δεν υπάρχει σελίδα στις σαρώσεις'});return}
+    if(!r.turnN&&!r.cardsN&&!(r.ws||[]).length&&!(r.ex||[]).length){out.push({d:r.date,cat:1,t:'Κενή εγγραφή'});return}
+    if(RX[2].test(n)||!r.turnN)out.push({d:r.date,cat:2,t:snip(n,RX[2])||'Λείπει ο τζίρος'});
+    if(RX[3].test(n))out.push({d:r.date,cat:3,t:snip(n,RX[3])});
+    if(RX[4].test(n))out.push({d:r.date,cat:4,t:snip(n,RX[4])});
+  });
+  return out;
+}
+let lFilter=0;
+function drawLeipei(){
+  const rows=Object.values(all).filter(r=>r.date).sort((a,b)=>a.date.localeCompare(b.date));
+  let is=issuesOf(rows);
+  /* ημερομηνίες χωρίς καμία εγγραφή */
+  if(rows.length){let d=rows[0].date;const last=rows[rows.length-1].date;while(d<=last){if(!all[d])is.push({d,cat:1,t:'Δεν υπάρχει εγγραφή'});d=addDay(d,1)}}
+  const cnt=c=>new Set(is.filter(i=>i.cat===c).map(i=>i.d)).size;
+  const tot=new Set(is.map(i=>i.d)).size;
+  $('lKpi').innerHTML=[['Ημέρες με θέμα',tot,'από '+rows.length+' ημέρες'],['Λείπουν εντελώς',cnt(1),'ημέρες'],['Λείπουν στοιχεία',cnt(2),'τζίρος, κάρτες, σύνολα'],['Προσοχή / απόκλιση',cnt(3),'δεν συμφωνούν τα σύνολα'],['Δυσανάγνωστα',cnt(4),'διαβάστηκαν με εκτίμηση']].map(([a,b,c])=>`<div class="kpi"><span>${a}</span><b>${b}</b><em>${c}</em></div>`).join('');
+  /* ranges */
+  const miss=[...new Set(is.filter(i=>i.cat===1).map(i=>i.d))].sort();
+  const rg=[];miss.forEach(d=>{const l=rg[rg.length-1];if(l&&addDay(l[1],1)===d)l[1]=d;else rg.push([d,d])});
+  $('lRngBox').classList.toggle('hide',!rg.length);
+  $('lRng').innerHTML=rg.map(([a,b])=>{const n=Math.round((new Date(b)-new Date(a))/864e5)+1;return`<button data-d="${a}">${a===b?esc(fmtD(a)):esc(fmtD(a)+' – '+fmtD(b))}${n>1?' ('+n+' ημ.)':''}</button>`}).join('');
+  /* chips */
+  $('lChips').innerHTML=[[0,'Όλα']].concat([1,2,3,4].map(c=>[c,CATS[c]])).map(([c,l])=>`<button data-c="${c}" class="${lFilter===c?'on':''}">${l}</button>`).join('');
+  const list=is.filter(i=>!lFilter||i.cat===lFilter).sort((a,b)=>b.d.localeCompare(a.d)||a.cat-b.cat);
+  let html='',cm='';
+  list.forEach(i=>{const m=i.d.slice(0,7);if(m!==cm){cm=m;html+=`<h3 style="margin:14px 0 4px;font-size:15px">${esc(MN[+m.slice(5)-1]+' '+m.slice(0,4))}</h3>`}
+    html+=`<div class="iss" data-d="${esc(i.d)}"><b>${esc(wd(i.d)+' '+fmtD(i.d).slice(0,5))}</b><div><span class="tag ${i.cat<=2?'r':''}">${CATS[i.cat]}</span><span class="t">${esc(i.t)}</span></div></div>`});
+  $('lList').innerHTML=html||'<div class="empty">Δεν υπάρχει τίποτα να συμπληρωθεί.</div>';
+  $('tb-leipei').textContent='Τι λείπει'+(tot?' ('+tot+')':'');
+}
+$('lChips').addEventListener('click',e=>{const b=e.target.closest('button');if(b){lFilter=+b.dataset.c;drawLeipei()}});
+$('lList').addEventListener('click',e=>{const r=e.target.closest('.iss');if(r)openFrom(r.dataset.d)});
+$('lRng').addEventListener('click',e=>{const b=e.target.closest('button');if(b)openFrom(b.dataset.d)});
 
 document.querySelectorAll('.mon').forEach(i=>i.addEventListener('change',()=>{if(i.value){mon=i.value;renderLists()}}));
 document.querySelectorAll('.mPrev').forEach(b=>b.onclick=()=>{mon=addMon(mon,-1);renderLists()});
@@ -448,13 +551,13 @@ $('expM').onclick=()=>exportXL(mon);
 $('expA').onclick=()=>exportXL(null);
 
 /* ---------- views + back (hash) ---------- */
-const VIEWS=['kataxorisi','istoriko','pinakas'];
+const VIEWS=['kataxorisi','istoriko','pinakas','leipei'];
 function show(v){
   view=v;
   VIEWS.forEach(x=>{$('v-'+x).classList.toggle('hide',x!==v);$('tb-'+x).classList.toggle('on',x===v)});
   $('bar').classList.toggle('hide',v!=='kataxorisi');
   const b=$('back');b.classList.toggle('show',v==='kataxorisi'&&!!cameFrom);
-  if(cameFrom)b.textContent=(cameFrom==='pinakas'?'← Πίσω στον Πίνακα ελέγχου':'← Πίσω στο Ιστορικό');
+  if(cameFrom)b.textContent=(cameFrom==='pinakas'?'← Πίσω στον Πίνακα ελέγχου':cameFrom==='leipei'?'← Πίσω στο Τι λείπει':'← Πίσω στο Ιστορικό');
   if(v!=='kataxorisi')renderLists();
   window.scrollTo(0,0);
 }
