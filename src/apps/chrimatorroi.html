@@ -111,6 +111,15 @@ td .flag{display:inline-block;width:7px;height:7px;border-radius:50%;background:
 .exp{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-top:14px;padding-top:14px;border-top:1px solid var(--line)}
 .exp .hint{margin:0}
 .empty{color:var(--mut);font-size:15px;padding:8px 0}
+.rg{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-bottom:12px}
+.rg input{width:auto;min-width:0}
+.rg .pre{display:flex;gap:6px;flex-wrap:wrap}
+.rg .pre button{min-height:36px;padding:4px 12px;font-size:14px}
+.rg .pre button.on{background:var(--ink);color:var(--bg)}
+svg.ln{width:100%;height:auto;display:block;overflow:visible}
+svg.ln text{font-size:10px;fill:var(--mut);font-family:inherit}
+svg.ln .g{stroke:var(--line);stroke-width:1}
+svg.ln .hit{fill:transparent;cursor:pointer}
 .chips{display:flex;gap:6px;flex-wrap:wrap;margin:4px 0 12px}
 .chips button{min-height:36px;padding:4px 12px;font-size:14px}
 .chips button.on{background:var(--ink);color:var(--bg)}
@@ -200,12 +209,13 @@ tr.m{cursor:pointer}tr.m:hover{background:var(--bg)}
 </main>
 
 <main id="v-pinakas" class="hide">
-  <div class="month"><button class="mPrev" aria-label="Προηγούμενος μήνας">‹</button><input class="mon" type="month" aria-label="Μήνας"><button class="mNext" aria-label="Επόμενος μήνας">›</button></div>
+  <div class="rg"><input type="date" id="rFrom" aria-label="Από"><span class="hint" style="margin:0">έως</span><input type="date" id="rTo" aria-label="Έως"><div class="pre" id="rPre"><button data-p="month">Μήνας</button><button data-p="30">30 ημ.</button><button data-p="90">3 μήνες</button><button data-p="365">Έτος</button><button data-p="all">Όλα</button></div></div>
   <div class="kpis" id="kpis"></div>
   <section class="card">
     <h2>Τζίρος ανά ημέρα</h2>
-    <div class="legend"><span><i style="background:var(--acc)"></i>Μετρητά</span><span><i style="background:var(--card2)"></i>Κάρτες</span></div>
-    <div class="days" id="dChart"></div>
+    <div class="legend"><span><i style="background:var(--ink)"></i>Τζίρος</span><span><i style="background:var(--acc)"></i>Μετρητά</span><span><i style="background:#64748b"></i>Κάρτες</span><span><i style="background:var(--bad)"></i>Μέσος 7 ημερών</span></div>
+    <div id="lnChart"></div>
+    <div class="days" id="dChart" style="margin-top:10px"></div>
   </section>
   <div class="two">
     <section class="card"><h2>Παραστατικά ανά προμηθευτή</h2><div id="sup"></div></section>
@@ -213,10 +223,10 @@ tr.m{cursor:pointer}tr.m:hover{background:var(--bg)}
   </div>
   <div class="two" style="margin-top:14px">
     <section class="card"><h2>Μέσος τζίρος ανά ημέρα εβδομάδας</h2><div class="hint" style="margin:0 0 10px">Όλες οι ημέρες με τζίρο</div><div id="wdAvg"></div></section>
-    <section class="card"><h2>Μεγαλύτερες δαπάνες του μήνα</h2><div id="bigEx"></div></section>
+    <section class="card"><h2>Μεγαλύτερες δαπάνες περιόδου</h2><div id="bigEx"></div></section>
   </div>
   <section class="card" style="margin-top:14px"><h2>Πάγιο ταμείου ανά ημέρα</h2><div class="days" id="tillChart"></div></section>
-  <section class="card"><h2>Επισκόπηση μηνών</h2><div class="scroll"><table><thead><tr><th>Μήνας</th><th>Τζίρος</th><th>Μ.Ο. / ημ.</th><th>Κάρτες</th><th>Παραστατικά</th><th>Να συμπληρωθούν</th></tr></thead><tbody id="allM"></tbody></table></div></section>
+  <section class="card"><h2>Επισκόπηση μηνών</h2><div class="legend"><span><i style="background:var(--ink)"></i>Τζίρος μήνα</span><span><i style="background:var(--acc)"></i>Μέσος / ημέρα</span></div><div id="monthLine" style="margin-bottom:12px"></div><div class="scroll"><table><thead><tr><th>Μήνας</th><th>Τζίρος</th><th>Μ.Ο. / ημ.</th><th>Κάρτες</th><th>Παραστατικά</th><th>Να συμπληρωθούν</th></tr></thead><tbody id="allM"></tbody></table></div></section>
 </main>
 
 <main id="v-leipei" class="hide">
@@ -412,24 +422,66 @@ $('hBody').addEventListener('click',e=>{const tr=e.target.closest('tr.d');if(tr)
 $('dChart').addEventListener('click',e=>{const r=e.target.closest('.dr');if(r)openFrom(r.dataset.d)});
 function openFrom(d){cameFrom=view;openDay(d);go('kataxorisi')}
 
-function delta(cur,prev){if(!prev)return'';const p=(cur-prev)/prev*100;return`<em class="${p>=0?'up':'dn'}">${p>=0?'+':''}${p.toFixed(0)}% από προηγ. μήνα</em>`}
+let rFrom=null,rTo=null,rPreset='month';
+const allDates=()=>Object.values(all).map(r=>r.date).filter(Boolean).sort();
+const shiftY=s=>(+s.slice(0,4)-1)+s.slice(4);
+const inRange=(f,t)=>Object.values(all).filter(r=>r.date&&r.date>=f&&r.date<=t).sort((a,b)=>a.date.localeCompare(b.date));
+const dayDiff=(a,b)=>Math.round((new Date(b+'T12:00:00')-new Date(a+'T12:00:00'))/864e5);
+function setPreset(p){
+  const ds=allDates(),last=ds.length?ds[ds.length-1]:today(),first=ds.length?ds[0]:today();rPreset=p;
+  if(p==='month'){rFrom=last.slice(0,7)+'-01';rTo=addDay(addMon(last.slice(0,7),1)+'-01',-1)}
+  else if(p==='all'){rFrom=first;rTo=last}
+  else{rFrom=addDay(last,-(+p-1));rTo=last}
+}
+function rng(){
+  if(!rFrom||!rTo)setPreset('month');
+  if(rFrom>rTo){const x=rFrom;rFrom=rTo;rTo=x}
+  const n=dayDiff(rFrom,rTo)+1;
+  return{f:rFrom,t:rTo,n,pf:addDay(rFrom,-n),pt:addDay(rFrom,-1)};
+}
+function lineSvg(series,opt){
+  /* series: [{c:color,dash:bool,pts:[{d,v}]}] ; x = day offset */
+  opt=opt||{};const W=400,H=opt.h||190,L=38,R=8,T=8,B=20;
+  const all_=series.flatMap(s=>s.pts.filter(p=>p.v!=null));
+  if(!all_.length)return'<div class="empty">Καμία καταχώρηση σε αυτή την περίοδο.</div>';
+  const xs=series.flatMap(s=>s.pts.map(p=>p.x));const x0=Math.min(...xs),x1=Math.max(...xs),xr=Math.max(1,x1-x0);
+  const ymax=Math.max(1,...all_.map(p=>p.v))*1.08;
+  const X=x=>L+(x-x0)/xr*(W-L-R),Y=v=>T+(H-T-B)*(1-v/ymax);
+  let g='';
+  for(let i=0;i<=4;i++){const v=ymax*i/4,y=Y(v);g+=`<line class="g" x1="${L}" x2="${W-R}" y1="${y}" y2="${y}"/><text x="${L-4}" y="${y+3}" text-anchor="end">${esc(Math.round(v).toLocaleString('el-GR'))}</text>`}
+  const lab=opt.labels;const nt=Math.min(5,lab.length);
+  for(let i=0;i<nt;i++){const k=nt===1?0:Math.round(i*(lab.length-1)/(nt-1));g+=`<text x="${X(lab[k].x)}" y="${H-5}" text-anchor="${i===0?'start':i===nt-1?'end':'middle'}">${esc(lab[k].t)}</text>`}
+  let paths='';
+  series.forEach(s=>{
+    let d='',pen=false;
+    s.pts.forEach(p=>{if(p.v==null){pen=false;return}d+=(pen?'L':'M')+X(p.x).toFixed(1)+' '+Y(p.v).toFixed(1)+' ';pen=true});
+    paths+=`<path d="${d}" fill="none" stroke="${s.c}" stroke-width="${s.w||2}" ${s.dash?'stroke-dasharray="4 3"':''} stroke-linejoin="round" stroke-linecap="round"/>`;
+    if(s.dots)s.pts.forEach(p=>{if(p.v!=null)paths+=`<circle cx="${X(p.x).toFixed(1)}" cy="${Y(p.v).toFixed(1)}" r="2.6" fill="${s.c}"/>`});
+  });
+  let hits='';
+  const cols=series[0].pts,cw=Math.max(4,(W-L-R)/Math.max(1,cols.length));
+  cols.forEach((p,i)=>{const tip=opt.tip?opt.tip(i):'';hits+=`<rect class="hit" ${opt.attr?opt.attr(i):''} x="${(X(p.x)-cw/2).toFixed(1)}" y="${T}" width="${cw.toFixed(1)}" height="${H-T-B}"><title>${esc(tip)}</title></rect>`});
+  return`<svg class="ln" viewBox="0 0 ${W} ${H}" role="img">${g}${paths}${hits}</svg>`;
+}
+function delta(cur,prev){if(!prev)return'';const p=(cur-prev)/prev*100;return`<em class="${p>=0?'up':'dn'}">${p>=0?'+':''}${p.toFixed(0)}% από προηγ. περίοδο</em>`}
 function drawDash(){
-  const rows=monthRows(mon),prev=monthRows(addMon(mon,-1));
+  const R=rng(),rows=inRange(R.f,R.t),prev=inRange(R.pf,R.pt);
+  $('rFrom').value=R.f;$('rTo').value=R.t;document.querySelectorAll('#rPre button').forEach(b=>b.classList.toggle('on',b.dataset.p===rPreset));
   const T=sum(rows,'turnN'),K=sum(rows,'cardsN'),C=rows.reduce((t,r)=>t+cashOf(r),0),X=sum(rows,'exTot');
   const withT=rows.filter(r=>r.turnN),pT=sum(prev,'turnN');
   const avg=withT.length?T/withT.length:0;
   const best=withT.slice().sort((a,b)=>b.turnN-a.turnN)[0];
   const missing=rows.length-withT.length;
   const k=[
-    ['Τζίρος μήνα',F0(T),delta(T,pT)],
+    ['Τζίρος περιόδου',F0(T),delta(T,pT)],
     ['Μέσος τζίρος / ημέρα',F0(avg),`<em>${withT.length} ημέρες με τζίρο</em>`],
     ['Κάρτες',F0(K),`<em>${T?Math.round(K/T*100):0}% του τζίρου</em>`],
     ['Μετρητά',F0(C),`<em>${T?Math.round(C/T*100):0}% του τζίρου</em>`],
     ['Παραστατικά',F0(X),`<em>${T?Math.round(X/T*100):0}% του τζίρου</em>`],
     ['Καλύτερη ημέρα',best?F0(best.turnN):'—',best?`<em>${esc(wd(best.date)+' '+fmtD(best.date))}</em>`:''],
   ];
-  const ly=monthRows(addMon(mon,-12)),lyT=sum(ly,'turnN');
-  if(lyT){const p=(T-lyT)/lyT*100;k.splice(1,0,['Ίδιος μήνας πέρσι',F0(lyT),`<em class="${p>=0?'up':'dn'}">${p>=0?'+':''}${p.toFixed(0)}% φέτος</em>`])}
+  const ly=inRange(shiftY(R.f),shiftY(R.t)),lyT=sum(ly,'turnN');
+  if(lyT){const p=(T-lyT)/lyT*100;k.splice(1,0,['Ίδια περίοδος πέρσι',F0(lyT),`<em class="${p>=0?'up':'dn'}">${p>=0?'+':''}${p.toFixed(0)}% φέτος</em>`])}
   const tips=rows.reduce((t,r)=>t+(r.ex||[]).filter(x=>/^\s*tips?\b/i.test(x.n||'')).reduce((u,x)=>u+P(x.a),0),0);
   if(tips)k.push(['Tips (από παραστατικά)',F0(tips),'<em>γραμμές Tips</em>']);
   if(missing)k.push(['Χωρίς τζίρο',String(missing),'<em class="dn">ημέρες να συμπληρωθούν</em>']);
@@ -440,6 +492,12 @@ function drawDash(){
   const mx=Math.max(1,...rows.map(r=>r.turnN||0));
   $('dChart').innerHTML=rows.length?rows.map(r=>{const c=cashOf(r),kk=r.cardsN||0;return`<div class="dr" data-d="${esc(r.date)}" title="Μετρητά ${esc(F(c))} · Κάρτες ${esc(F(kk))}"><span>${esc(wd(r.date)+' '+r.date.slice(8))}</span><div class="tr"><span style="width:${c/mx*100}%;background:var(--acc)"></span><span style="width:${kk/mx*100}%;background:var(--card2)"></span></div><b>${r.turnN?esc(F0(r.turnN)):'<span class="warn">—</span>'}</b></div>`}).join(''):'<div class="empty">Καμία καταχώρηση αυτόν τον μήνα.</div>';
 
+  if(rows.length>31)$('dChart').innerHTML='';
+  {const pts=rows.map(r=>({x:dayDiff(R.f,r.date),d:r.date,v:r.turnN||null,c:r.turnN?cashOf(r):null,k:r.turnN?(r.cardsN||0):null}));
+   const av=pts.map((p,i)=>{const w=pts.slice(Math.max(0,i-6),i+1).filter(q=>q.v!=null);return{x:p.x,v:w.length?w.reduce((t,q)=>t+q.v,0)/w.length:null}});
+   const labels=pts.map(p=>({x:p.x,t:fmtD(p.d).slice(0,5)}));
+   const big=pts.length>45;
+   $('lnChart').innerHTML=lineSvg([{c:'#64748b',w:1.5,pts:pts.map(p=>({x:p.x,v:p.k}))},{c:'#15803d',w:1.5,pts:pts.map(p=>({x:p.x,v:p.c}))},{c:'#111',w:2,dots:!big,pts:pts.map(p=>({x:p.x,v:p.v}))},{c:'#dc2626',w:2,dash:1,pts:av}].filter((x,i)=>i<3||pts.length>7),{labels,tip:i=>{const p=pts[i];return wd(p.d)+' '+fmtD(p.d)+' · Τζίρος '+(p.v!=null?F(p.v):'—')+' · Μετρητά '+(p.c!=null?F(p.c):'—')+' · Κάρτες '+(p.k!=null?F(p.k):'—')},attr:i=>'data-d="'+pts[i].d+'"'})}
   const sp={};rows.forEach(r=>(r.ex||[]).forEach(x=>{const n=(x.n||'').trim()||'Χωρίς όνομα';sp[n]=(sp[n]||0)+P(x.a)}));
   const sl=Object.entries(sp).sort((a,b)=>b[1]-a[1]);const top=sl.slice(0,10),rest=sl.slice(10).reduce((t,x)=>t+x[1],0);
   if(rest)top.push(['Λοιπά ('+(sl.length-10)+')',rest]);
@@ -460,15 +518,25 @@ function drawDash(){
   lines.sort((a,b)=>b[0]-a[0]);
   $('bigEx').innerHTML=lines.length?lines.slice(0,8).map(([a,n,d])=>`<div class="hb"><span>${esc(n)} <em style="font-style:normal;color:var(--mut)">${esc(fmtD(d))}</em></span><b>${esc(F(a))}</b></div>`).join(''):'<div class="empty">Κανένα παραστατικό.</div>';
 
-  const tr=rows.filter(r=>r.turnN&&r.till);const tmx=Math.max(1,...tr.map(r=>P(r.till)));
-  $('tillChart').innerHTML=tr.length?tr.map(r=>`<div class="dr" data-d="${esc(r.date)}"><span>${esc(wd(r.date)+' '+r.date.slice(8))}</span><div class="tr"><span style="width:${P(r.till)/tmx*100}%;background:var(--ink)"></span></div><b>${esc(F0(P(r.till)))}</b></div>`).join(''):'<div class="empty">Καμία καταχώρηση.</div>';
+  {const tr=rows.filter(r=>r.turnN&&r.till);const pts=tr.map(r=>({x:dayDiff(R.f,r.date),d:r.date,v:P(r.till)}));
+   $('tillChart').innerHTML=lineSvg([{c:'#111',w:2,dots:pts.length<=45,pts}],{h:150,labels:pts.map(p=>({x:p.x,t:fmtD(p.d).slice(0,5)})),tip:i=>wd(pts[i].d)+' '+fmtD(pts[i].d)+' · Πάγιο '+F(pts[i].v),attr:i=>'data-d="'+pts[i].d+'"'})}
 
   const ms=[...new Set(Object.values(all).map(r=>(r.date||'').slice(0,7)).filter(Boolean))].sort().reverse();
+  {const asc=ms.slice().reverse().map(m=>{const rr=inRange(m+'-01',m+'-31'),t=sum(rr,'turnN'),n=rr.filter(r=>r.turnN).length;return{m,t,a:n?t/n:null}});
+   const pts=asc.map((o,i)=>({x:i,v:o.t||null})),pa=asc.map((o,i)=>({x:i,v:o.a}));
+   const lb=asc.map((o,i)=>({x:i,t:o.m.slice(5)+'/'+o.m.slice(2,4)}));
+   $('monthLine').innerHTML=asc.length>1?lineSvg([{c:'#111',w:2,dots:1,pts},{c:'#15803d',w:2,dots:1,pts:pa}],{h:170,labels:lb,tip:i=>MN[+asc[i].m.slice(5)-1]+' '+asc[i].m.slice(0,4)+' · Τζίρος '+F0(asc[i].t)+(asc[i].a?' · Μ.Ο. '+F0(asc[i].a):''),attr:i=>'data-m="'+asc[i].m+'"'}):''}
   $('allM').innerHTML=ms.map(m=>{const rr=monthRows(m),t=sum(rr,'turnN'),n=rr.filter(r=>r.turnN).length,k=sum(rr,'cardsN'),x=sum(rr,'exTot'),is=issuesOf(rr).filter(i=>i.cat<=2).length;
     return`<tr class="m" data-m="${m}"><td>${esc(MN[+m.slice(5)-1]+' '+m.slice(0,4))}</td><td>${esc(F0(t))}</td><td>${esc(n?F0(t/n):'—')}</td><td>${t?Math.round(k/t*100):0}%</td><td>${t?Math.round(x/t*100):0}%</td><td>${is?'<span class="warn">'+is+'</span>':'—'}</td></tr>`}).join('');
 }
-$('allM').addEventListener('click',e=>{const tr=e.target.closest('tr.m');if(tr){mon=tr.dataset.m;renderLists();window.scrollTo(0,0)}});
-$('tillChart').addEventListener('click',e=>{const r=e.target.closest('.dr');if(r)openFrom(r.dataset.d)});
+$('allM').addEventListener('click',e=>{const tr=e.target.closest('tr.m');if(tr){setMonthRange(tr.dataset.m)}});
+function setMonthRange(m){mon=m;rFrom=m+'-01';rTo=addDay(addMon(m,1)+'-01',-1);rPreset='';renderLists();window.scrollTo(0,0)}
+$('monthLine').addEventListener('click',e=>{const r=e.target.closest('[data-m]');if(r)setMonthRange(r.dataset.m)});
+$('lnChart').addEventListener('click',e=>{const r=e.target.closest('[data-d]');if(r)openFrom(r.dataset.d)});
+document.querySelectorAll('#rPre button').forEach(b=>b.onclick=()=>{setPreset(b.dataset.p);renderLists()});
+$('rFrom').addEventListener('change',e=>{if(e.target.value){rFrom=e.target.value;rPreset='';renderLists()}});
+$('rTo').addEventListener('change',e=>{if(e.target.value){rTo=e.target.value;rPreset='';renderLists()}});
+$('tillChart').addEventListener('click',e=>{const r=e.target.closest('[data-d]');if(r)openFrom(r.dataset.d)});
 
 /* ---------- Τι λείπει ---------- */
 const CATS={1:'Λείπει ημέρα',2:'Λείπουν στοιχεία',3:'Προσοχή / απόκλιση',4:'Δυσανάγνωστο'};
@@ -590,7 +658,7 @@ const timer=setTimeout(()=>{if(!db)setStatus()},10000);
     const next={};
     docs.forEach(d=>{const v=typeof d.data==='function'?d.data():(d.data||d);const id=d.id||v.date;if(id)next[id]={...v,date:v.date||id}});
     all=next;
-    if(!first){first=1;const ks=Object.keys(all).sort();if(ks.length&&!ks.some(k=>k.startsWith(mon))){mon=ks[ks.length-1].slice(0,7)}}
+    if(!first){first=1;const ks=Object.keys(all).sort();if(ks.length&&!ks.some(k=>k.startsWith(mon))){mon=ks[ks.length-1].slice(0,7)}setPreset('month')}
     refreshLists();renderLists();
     if(!dirty)fill(all[$('date').value]);else setStatus();
   },()=>setStatus('Σφάλμα φόρτωσης'));
