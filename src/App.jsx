@@ -24,7 +24,6 @@ import MyBusiness, { EmbeddedApp, EventsApp } from './pages/MyBusiness'
 import Barman from './pages/Barman'
 import Tameio from './pages/Tameio'
 import Chrimatorroi from './pages/Chrimatorroi'
-import CashStandalone from './pages/CashStandalone'
 import Pnl from './pages/Pnl'
 import Offers from './pages/Offers'
 
@@ -104,8 +103,6 @@ function Gate() {
 }
 
 export default function App() {
-  // Αυτόνομη είσοδος Χρηματορροής με δικούς της χρήστες (χωρίς F&B Manager)
-  if (window.location.pathname.replace(/\/+$/, '') === '/cash') return <CashStandalone />
   return (
     <LanguageProvider>
       <AuthProvider>
