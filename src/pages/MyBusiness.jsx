@@ -15,7 +15,7 @@ export default function MyBusiness() {
         <h1>My Business</h1>
         <p className="hub-sub">Οι εφαρμογές της δουλειάς μου σε ένα μέρος</p>
         <div className="hub-grid" style={{ alignItems: "start" }}>
-          {(() => { const COL = ['tameio', 'barman', 'paradosi']; const SMALL = { minHeight: 0, zoom: 0.55 }; const card = (a, small) => {
+          {(() => { const COL = ['events-fysiki', 'events-psifiaki', 'barman', 'paradosi']; const SMALL = { minHeight: 0, zoom: 0.55 }; const card = (a, small) => {
             const body = (<><div className="hub-ico">{(() => { const I = ICONS[a.icon] || LayoutGrid; return <I size={34} strokeWidth={1.5} /> })()}</div><h2>{a.title}</h2><p>{a.desc}</p>{!a.to && !a.url && <span className="hub-soon">Σύντομα</span>}</>)
             if (a.to) return <Link key={a.id} to={a.to} className="hub-card" style={small ? SMALL : undefined}>{body}</Link>
             if (a.url && a.external) return <a key={a.id} href={a.url} target="_blank" rel="noreferrer" className="hub-card" style={small ? SMALL : undefined}>{body}</a>
@@ -70,17 +70,23 @@ export function AppShell({ title, children }) {
 }
 
 // Το Events (αυτόνομη εφαρμογή με δική της σύνδεση) φορτώνεται μόνο μετά τη σύνδεση στο My Business, χωρίς δημόσιο αρχείο
-export function EventsApp() {
+const EV_HIDE = {
+  physical: '#sidebar-group-digital,#side-nav-dm-signup,#side-nav-dm-tameio,#side-nav-dm-bar,#side-nav-dm-customers',
+  digital: '#sidebar-group-physical,#side-nav-tameio,#side-nav-tameio2,#side-nav-tameio3',
+}
+const EV_TITLE = { physical: 'Events Φυσική μάρκα', digital: 'Events Ψηφιακή μάρκα' }
+
+export function EventsApp({ mode }) {
   const { role, isPlatformAdmin, profile } = useAuth()
   const [html, setHtml] = useState(null)
   const allowed = true
   const canHub = isPlatformAdmin || role === 'super_user'
-  useEffect(() => { if (allowed) import('../apps/events.html?raw').then((m) => setHtml(m.default)) }, [allowed])
+  useEffect(() => { if (allowed) import('../apps/events.html?raw').then((m) => setHtml(EV_HIDE[mode] ? m.default.replace('</head>', `<style>${EV_HIDE[mode]}{display:none !important}</style></head>`) : m.default)) }, [allowed, mode])
   if (!profile) return <div style={{ padding: 40, fontFamily: 'system-ui' }}>Φόρτωση...</div>
   if (!allowed) return <Navigate to="/dashboard" replace />
   return (
     <div className="embed">
-      {html ? <iframe srcDoc={html} title="Events" allow="camera; clipboard-write; fullscreen" /> : <div className="hub"><p>Φόρτωση…</p></div>}
+      {html ? <iframe srcDoc={html} title={EV_TITLE[mode] || 'Events'} allow="camera; clipboard-write; fullscreen" /> : <div className="hub"><p>Φόρτωση…</p></div>}
       {canHub && <Link to="/" className="hub-pill">← My Business</Link>}
     </div>
   )
