@@ -15,7 +15,7 @@ export default function MyBusiness() {
         <h1>My Business</h1>
         <p className="hub-sub">Οι εφαρμογές της δουλειάς μου σε ένα μέρος</p>
         <div className="hub-grid" style={{ alignItems: "start" }}>
-          {(() => { const COL = ['tameio', 'barman', 'paradosi']; const SMALL = { minHeight: 0, padding: 18, width: '78%', marginLeft: 'auto' }; const card = (a, small) => {
+          {(() => { const COL = ['tameio', 'barman', 'paradosi']; const SMALL = { minHeight: 0, zoom: 0.55 }; const card = (a, small) => {
             const body = (<><div className="hub-ico">{(() => { const I = ICONS[a.icon] || LayoutGrid; return <I size={34} strokeWidth={1.5} /> })()}</div><h2>{a.title}</h2><p>{a.desc}</p>{!a.to && !a.url && <span className="hub-soon">Σύντομα</span>}</>)
             if (a.to) return <Link key={a.id} to={a.to} className="hub-card" style={small ? SMALL : undefined}>{body}</Link>
             if (a.url && a.external) return <a key={a.id} href={a.url} target="_blank" rel="noreferrer" className="hub-card" style={small ? SMALL : undefined}>{body}</a>
@@ -24,14 +24,15 @@ export default function MyBusiness() {
           }
           const find = (id) => BUSINESS_APPS.find((x) => x.id === id)
           const col = COL.map(find).filter(Boolean)
-          const fb = find('fb'), pnl = find('pnl')
-          const rest = BUSINESS_APPS.filter((x) => !COL.includes(x.id) && x.id !== 'fb' && x.id !== 'pnl')
-          const flex = { display: 'flex', flexDirection: 'column', gap: 16 }
+          const fb = find('fb'), pnl = find('pnl'), cash = find('chrimatorroi')
+          const rest = BUSINESS_APPS.filter((x) => !COL.includes(x.id) && !['fb', 'pnl', 'chrimatorroi'].includes(x.id))
+          const flex = { display: 'flex', flexDirection: 'column', gap: 20 }
           const out = [
-            <div key="hub-col1" style={flex}>{fb && card(fb)}{pnl && card(pnl, true)}</div>,
-            <div key="hub-col2" style={{ display: 'flex', flexDirection: 'column', gap: 20 }}>{col.map((c) => card(c))}</div>,
+            <div key="hub-col1" style={flex}>{fb && card(fb)}{pnl && card(pnl)}</div>,
+            <div key="hub-col2" style={flex}>{col.map((c) => card(c))}</div>,
             ...rest.map((c) => card(c)),
-          ]
+            cash && <div key="hub-cash" style={{ gridColumn: '-2 / -1' }}>{card(cash, true)}</div>,
+          ].filter(Boolean)
           return out })()}
         </div>
         <div className="hub-foot">{session?.user?.email} · <button onClick={signOut}>Αποσύνδεση</button></div>
