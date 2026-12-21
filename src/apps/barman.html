@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>Μέτρημα Μπάρμαν</title>
+<title>Gagarin</title>
 <link href="https://fonts.googleapis.com/css2?family=Oswald:wght@500;700&family=Inter:wght@400;600&display=swap" rel="stylesheet">
 <style>
 :root{color-scheme:dark;--bg:#111014;--card:#1c1a20;--ink:#f2efe9;--mute:#9a95a0;--line:#2c2931;--acc:#d6362b;--ok:#46b36b}
@@ -23,6 +23,11 @@ h1{font:700 24px/1.05 Oswald,sans-serif;margin:0}
 .dt input{min-height:48px;width:100%;text-align:center;font:600 17px Inter,sans-serif;border:1px solid var(--line);border-radius:11px;background:var(--card);color:var(--ink)}
 .sub{display:flex;justify-content:space-between;align-items:center;font-size:12px;color:var(--mute);margin-bottom:12px;gap:8px}
 .sub button{min-height:36px;padding:0 12px;border-radius:9px;border:1px solid var(--line);background:transparent;color:var(--ink);font:600 13px Inter,sans-serif;cursor:pointer}
+.map{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:12px}
+.pb{min-height:56px;border-radius:11px;border:2px solid var(--bc);background:transparent;color:var(--ink);font:600 14px Inter,sans-serif;display:flex;flex-direction:column;align-items:center;justify-content:center;cursor:pointer;padding:4px 6px;line-height:1.2}
+.pb small{font:500 12px Oswald,sans-serif;color:var(--mute)}
+.pb.on{background:var(--bc);color:#fff}.pb.on small{color:#fff}
+.pb.top{grid-column:1/-1}
 .card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px;margin-bottom:12px}
 .nm{width:100%;font:500 20px Oswald,sans-serif;border:0;border-bottom:1px solid var(--line);background:transparent;color:var(--ink);padding:4px 0 8px;margin-bottom:10px}
 .line{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:6px 8px;align-items:end;padding:10px 0;border-top:1px solid var(--line)}
@@ -38,15 +43,15 @@ h1{font:700 24px/1.05 Oswald,sans-serif;margin:0}
 .sum span{color:var(--mute);font-size:14px}
 .sum b{font:700 24px Oswald,sans-serif;white-space:nowrap}
 button:focus-visible,input:focus-visible{outline:3px solid #f0c24f;outline-offset:2px}
-.c0{--bc:#2f6fd6}.c1{--bc:#e07a10}
-.card.c0,.card.c1{border:2px solid var(--bc);background:color-mix(in srgb,var(--bc) 10%,var(--card))}
-.card.c0 .nm,.card.c1 .nm{color:var(--bc);font-weight:700}
-.card.c0 .pl,.card.c1 .pl{background:var(--bc);border-color:var(--bc);color:#fff}
-.card.c0 .sum b,.card.c1 .sum b{color:var(--bc)}
+.c0{--bc:#2f6fd6}.c1{--bc:#e07a10}.c2{--bc:#2e9e5b}.c3{--bc:#a64fd1}.c4{--bc:#d6362b}
+.card.c0,.card.c1,.card.c2,.card.c3,.card.c4{border:2px solid var(--bc);background:color-mix(in srgb,var(--bc) 10%,var(--card))}
+.card.c0 .nm,.card.c1 .nm,.card.c2 .nm,.card.c3 .nm,.card.c4 .nm{color:var(--bc);font-weight:700}
+.card.c0 .pl,.card.c1 .pl,.card.c2 .pl,.card.c3 .pl,.card.c4 .pl{background:var(--bc);border-color:var(--bc);color:#fff}
+.card.c0 .sum b,.card.c1 .sum b,.card.c2 .sum b,.card.c3 .sum b,.card.c4 .sum b{color:var(--bc)}
 .reset{width:100%;min-height:48px;border-radius:9px;border:1px solid var(--acc);background:transparent;color:var(--acc);font:600 15px Inter,sans-serif;cursor:pointer}
 .bar{position:fixed;left:0;right:0;bottom:0;background:#f2efe9;color:#111014;padding:12px max(4vw,14px) calc(12px + env(safe-area-inset-bottom))}
 .bar .in{max-width:720px;margin:auto;display:flex;justify-content:space-between;align-items:center;gap:8px}
-.bt{flex:1;display:flex;flex-direction:column;border-radius:9px;padding:6px 8px}.bt.c0,.bt.c1{background:var(--bc);color:#fff}.bar span{font-size:12px;opacity:.85;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.bt{flex:1;display:flex;flex-direction:column;border-radius:9px;padding:6px 8px}.bt.c0,.bt.c1,.bt.c2,.bt.c3,.bt.c4{background:var(--bc);color:#fff}.bar span{font-size:12px;opacity:.85;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .bar b{font:700 clamp(17px,5vw,24px) Oswald,sans-serif;white-space:nowrap}
 .dlg{position:fixed;inset:0;background:rgba(0,0,0,.6);display:none;align-items:center;justify-content:center;padding:20px}
 .dlg.on{display:flex}
@@ -57,18 +62,18 @@ button:focus-visible,input:focus-visible{outline:3px solid #f0c24f;outline-offse
 .hrow{display:block;width:100%;text-align:left;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px 14px;margin-bottom:10px;color:var(--ink);cursor:pointer;font:inherit}
 .hrow .d{font:500 17px Oswald,sans-serif;margin-bottom:6px;display:flex;justify-content:space-between}
 .hrow .d svg{width:18px;height:18px;fill:none;stroke:var(--mute);stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
-.hg{display:grid;grid-template-columns:1fr 1fr 1fr;gap:6px}
+.hg{display:grid;grid-template-columns:1fr 1fr;gap:6px}.hg .all{grid-column:1/-1}
 .hg div{display:flex;flex-direction:column;border-radius:8px;padding:6px 8px;background:var(--bg)}
-.hg div.c0,.hg div.c1{background:color-mix(in srgb,var(--bc) 18%,var(--bg))}
+.hg div.c0,.hg div.c1,.hg div.c2,.hg div.c3,.hg div.c4{background:color-mix(in srgb,var(--bc) 18%,var(--bg))}
 .hg span{font-size:11px;color:var(--mute);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .hg b{font:700 18px Oswald,sans-serif;white-space:nowrap}
-.hg .c0 b,.hg .c1 b{color:var(--bc)}
+.hg .c0 b,.hg .c1 b,.hg .c2 b,.hg .c3 b,.hg .c4 b{color:var(--bc)}
 .empty{color:var(--mute);text-align:center;padding:30px 0}
 </style>
 </head>
 <body>
 <div class="wrap">
-  <div class="top"><h1>Μέτρημα Μπάρμαν</h1><span class="stat" id="stat"></span></div>
+  <div class="top"><h1>Gagarin</h1><span class="stat" id="stat"></span></div>
   <div class="tabs">
     <button class="tab on" id="tc"><svg viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h10"/></svg>Μέτρημα</button>
     <button class="tab" id="th"><svg viewBox="0 0 24 24"><path d="M3 12a9 9 0 1 0 3-6.7"/><path d="M3 4v5h5"/><path d="M12 7v5l3 2"/></svg>Ιστορικό</button>
@@ -80,12 +85,12 @@ button:focus-visible,input:focus-visible{outline:3px solid #f0c24f;outline-offse
       <button id="next" aria-label="Επόμενη μέρα"><svg viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></svg></button>
     </div>
     <div class="sub"><span>Μετράει στη βραδιά της ημέρας μέχρι τις 06:00</span><button id="today">Σήμερα</button></div>
-    <div id="list"></div>
+    <div class="map" id="map"></div><div id="list"></div>
     <button class="reset" id="reset">Μηδενισμός σημερινής μέρας</button>
   </div>
   <div id="vh" style="display:none"></div>
 </div>
-<div class="bar" id="bar"><div class="in"><div class="bt c0"><span id="bn0"></span><b id="bt0"></b></div><div class="bt c1"><span id="bn1"></span><b id="bt1"></b></div><div class="bt"><span>Μαζί</span><b id="all"></b></div></div></div>
+<div class="bar" id="bar"><div class="in"><div class="bt" id="bcur"><span id="bn"></span><b id="bt"></b></div><div class="bt"><span>Όλα τα πόστα</span><b id="all"></b></div></div></div>
 <div class="dlg" id="dlg"><div class="box">Μηδενισμός της σημερινής μέρας; Θα σβηστούν όλες οι μετρήσεις της.
   <div class="acts"><button id="no">Άκυρο</button><button class="yes" id="yes">Μηδενισμός</button></div></div></div>
 <script>
@@ -102,10 +107,14 @@ const shift=(id,n)=>{const [y,m,d]=id.split("-").map(Number);return ds(new Date(
 const WD=["Κυρ","Δευ","Τρί","Τετ","Πέμ","Παρ","Σάβ"];
 const fmt=id=>{const [y,m,d]=id.split("-").map(Number);return WD[new Date(y,m-1,d).getDay()]+" "+pad(d)+"/"+pad(m)+"/"+y};
 const key=v=>String(v);
-let days={},cur=bizDay(),S=null,view="count",timer=null,pending=false;
+let days={},cur=bizDay(),S=null,sel=0,view="count",timer=null,pending=false;
 
-function names(){const ks=Object.keys(days).sort();const l=ks.length?days[ks[ks.length-1]]:null;return [0,1].map(i=>(l&&l.b&&l.b[i]&&l.b[i].n)||("Μπάρμαν "+(i+1)))}
-function open(id){cur=id;const d=days[id];if(d&&d.b)S=JSON.parse(JSON.stringify(d));else{const n=names();S={b:[{n:n[0],c:{}},{n:n[1],c:{}}]}}}
+const POST=["Αριστερά 1","Αριστερά 2","Δεξιά 1","Δεξιά 2","Πάνω"];
+const POS=[2,3,0,1,4];
+const N=5;
+const fixed=()=>{while(S.b.length<N)S.b.push({n:POST[S.b.length],c:{}});S.b=S.b.slice(0,N)};
+function names(){return POST.slice()}
+function open(id){cur=id;const d=days[id];if(d&&d.b)S=JSON.parse(JSON.stringify(d));else{S={b:names().map(n=>({n,c:{}}))}}fixed()}
 const cnt=(b,v)=>{const c=b.c[key(v)]||{f:0,u:0};return {f:c.f||0,u:c.u||0}};
 const qty=c=>c.f*5+c.u;
 const tot=b=>P.reduce((a,[v])=>{const n=qty(cnt(b,v));a.q+=n;a.e+=n*v;return a},{q:0,e:0});
@@ -123,25 +132,29 @@ function changed(){pending=true;setStat("Αποθήκευση…");clearTimeout(
 const stp=(i,v,f,l,val)=>`<div class="st"><label for="i${f}${i}_${key(v)}">${l}</label><button data-i="${i}" data-v="${v}" data-f="${f}" data-d="-1" aria-label="μείον">−</button><input id="i${f}${i}_${key(v)}" type="number" inputmode="numeric" min="0" data-i="${i}" data-v="${v}" data-f="${f}" value="${val}"><button class="pl" data-i="${i}" data-v="${v}" data-f="${f}" data-d="1" aria-label="συν">+</button></div>`;
 function draw(){
   $("date").value=cur;
-  $("list").innerHTML=S.b.map((b,i)=>`<div class="card c${i}">
+  $("map").innerHTML=[0,1,4,2,3].map(i=>`<button class="pb c${i}${i===4?" top":""}${i===sel?" on":""}" data-p="${i}">${esc(S.b[i].n)}<small id="pm${i}"></small></button>`).join("");
+  $("list").innerHTML=[sel].map(i=>{const b=S.b[i];return `<div class="card c${i}">
   <input class="nm" data-n="${i}" value="${esc(b.n)}" aria-label="Όνομα μπάρμαν">
   ${P.map(([v,l])=>{const c=cnt(b,v);return `<div class="line"><div class="lb"><b>${eur(v)}</b><small>${esc(l)}</small><span id="s${key(v)}_${i}"></span></div>${stp(i,v,"f","Πεντάδες",c.f)}${stp(i,v,"u","Μονάδες",c.u)}</div>`}).join("")}
-  <div class="sum"><span>Σύνολο</span><b id="t${i}"></b></div></div>`).join("");
+  <div class="sum"><span>Σύνολο</span><b id="t${i}"></b></div></div>`}).join("");
   $("reset").style.display=cur===bizDay()?"block":"none";
   upd();
 }
 function upd(){
   let all=0;
-  S.b.forEach((b,i)=>{P.forEach(([v])=>{const c=cnt(b,v),n=qty(c);$("s"+key(v)+"_"+i).textContent=n?c.f+"×5 + "+c.u+" = "+n+" τεμ. · "+eur(n*v):""});
-    const t=tot(b);all+=t.e;$("t"+i).textContent=t.q+" τεμ. · "+eur(t.e);$("bn"+i).textContent=b.n;$("bt"+i).textContent=eur(t.e)});
+  S.b.forEach((b,i)=>{const t=tot(b);all+=t.e;$("pm"+i).textContent=eur(t.e);
+    if(i!==sel)return;
+    P.forEach(([v])=>{const c=cnt(b,v),n=qty(c);$("s"+key(v)+"_"+i).textContent=n?c.f+"×5 + "+c.u+" = "+n+" τεμ. · "+eur(n*v):""});
+    $("t"+i).textContent=t.q+" τεμ. · "+eur(t.e);$("bn").textContent=b.n;$("bt").textContent=eur(t.e);$("bcur").className="bt c"+i});
   $("all").textContent=eur(all);
 }
+$("map").addEventListener("click",e=>{const t=e.target.closest(".pb");if(!t)return;sel=+t.dataset.p;draw()});
 function setVal(i,v,f,x){const b=S.b[i],k=key(v);const c=b.c[k]||(b.c[k]={f:0,u:0});c[f]=Math.max(0,Math.floor(+x||0));changed();upd();return c[f]}
 $("list").addEventListener("click",e=>{const t=e.target.closest("button[data-v]");if(!t)return;
   const i=t.dataset.i,v=t.dataset.v,f=t.dataset.f,c=cnt(S.b[i],v);
   const n=setVal(i,v,f,c[f]+(+t.dataset.d));$("i"+f+i+"_"+key(v)).value=n});
 $("list").addEventListener("input",e=>{const t=e.target;
-  if(t.dataset.n!==undefined){S.b[t.dataset.n].n=t.value;changed();upd();return}
+  if(t.dataset.n!==undefined){S.b[t.dataset.n].n=t.value;changed();upd();const pb=document.querySelector('.pb[data-p="'+t.dataset.n+'"]');if(pb)pb.firstChild.nodeValue=t.value;return}
   if(t.dataset.v)setVal(t.dataset.i,t.dataset.v,t.dataset.f,t.value)});
 $("list").addEventListener("focusin",e=>{if(e.target.tagName==="INPUT"&&e.target.dataset.v)e.target.select()});
 
@@ -157,9 +170,9 @@ $("yes").onclick=async()=>{$("dlg").classList.remove("on");pending=false;clearTi
 
 function drawHist(){
   const ks=Object.keys(days).sort().reverse();
-  $("vh").innerHTML=ks.length?ks.map(id=>{const d=days[id];const t=d.b.map(tot);const all=t[0].e+t[1].e;
+  $("vh").innerHTML=ks.length?ks.map(id=>{const d=days[id];const bs=[0,1,2,3,4].map(i=>d.b[i]||{n:POST[i],c:{}});const t=bs.map(tot);const all=t.reduce((a,x)=>a+x.e,0);
     return `<button class="hrow" data-id="${id}"><div class="d"><span>${fmt(id)}</span><svg viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></svg></div>
-    <div class="hg"><div class="c0"><span>${esc(d.b[0].n)}</span><b>${eur(t[0].e)}</b></div><div class="c1"><span>${esc(d.b[1].n)}</span><b>${eur(t[1].e)}</b></div><div><span>Μαζί</span><b>${eur(all)}</b></div></div></button>`}).join(""):'<div class="empty">Δεν υπάρχει καταχωρημένη μέρα ακόμη.</div>';
+    <div class="hg">${bs.map((b,i)=>`<div class="c${i}"><span>${esc(b.n)}</span><b>${eur(t[i].e)}</b></div>`).join("")}<div class="all"><span>Μαζί</span><b>${eur(all)}</b></div></div></button>`}).join(""):'<div class="empty">Δεν υπάρχει καταχωρημένη μέρα ακόμη.</div>';
 }
 $("vh").addEventListener("click",async e=>{const t=e.target.closest(".hrow");if(!t)return;open(t.dataset.id);draw();show("count")});
 async function show(v){
