@@ -1,0 +1,306 @@
+<!DOCTYPE html>
+<html lang="el">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Παράδοση ταμείου</title>
+<meta name="claude:search" content="Φόρμα παράδοσης ταμείου για κατάστημα. Καταχωρείς χαρτονομίσματα σε τεμάχια, κέρματα χύμα ή σε μασουράκια, και αποδείξεις καρτών. Βγάζει σύνολα για χάρτινα, κέρματα, μετρητά, κάρτες και μετρητά χωρίς πάγιο. Cash count, till handover, float.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#101418);--ink:light-dark(#101418,#eef1f4);--mut:light-dark(#5b6670,#9aa5af);--line:light-dark(#e3e7eb,#262d34);--card:light-dark(#f5f7f9,#171d23);--acc:#ffd84a;--gold:light-dark(#c99700,#ffd84a);--neg:light-dark(#b3261e,#ff8a80)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Manrope,system-ui,sans-serif;overflow-x:clip}
+main{max-width:720px;margin:0 auto;padding:16px 16px 140px}
+h1{font-size:32px;line-height:1.05;margin:8px 0 4px;font-weight:800}
+h2{font-size:19px;margin:36px -16px 8px;padding:12px 16px;background:#101418;color:#fff;border-radius:12px;border:1px solid #2a3138;font-weight:800;display:flex;justify-content:space-between;align-items:baseline;gap:8px}
+h2 span{font-size:17px;font-weight:800;color:var(--acc)}
+input,button{font:inherit;color:inherit}
+:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<main>
+<style>
+.top{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.pg{display:flex;align-items:center;gap:8px;font-weight:700}
+.pg input{width:110px;height:44px;border:1px solid var(--line);border-radius:10px;padding:0 10px;font-size:18px;text-align:right;background:var(--card)}
+.sub{color:var(--mut);margin:0}
+</style>
+<div class="top">
+  <h1>Παράδοση ταμείου</h1>
+  <label class="pg">Πάγιο € <input id="pagio" type="number" inputmode="decimal" step="0.01" value="500"></label>
+</div>
+<p class="sub" id="dt"></p>
+
+<style>
+.row{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,90px);align-items:center;gap:10px;padding:6px 0;border-bottom:1px solid var(--line)}
+.lb{font-weight:700;font-size:17px}
+.lb{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.lb small{font-weight:600;font-size:14px;color:var(--mut)}
+.st{display:flex;align-items:center;gap:4px}
+.st button{width:44px;height:44px;border:1px solid var(--line);border-radius:10px;background:var(--card);font-size:22px;font-weight:700;cursor:pointer}
+.st input{width:64px;height:44px;border:1px solid var(--line);border-radius:10px;text-align:center;font-size:18px;background:var(--bg)}
+.am{white-space:nowrap;text-align:right;font-weight:700;font-variant-numeric:tabular-nums}
+h3{font-size:16px;color:var(--ink);margin:18px 0 4px;padding:8px 12px;background:var(--card);border-left:5px solid var(--gold);border-radius:8px;font-weight:800;display:flex;justify-content:space-between}h3 span{color:var(--ink);font-weight:800}
+.la{grid-template-columns:minmax(0,1fr) 140px}.la input{height:44px;border:1px solid var(--line);border-radius:10px;padding:0 10px;font-size:18px;text-align:right;background:var(--bg)}
+.tg button{flex:1;height:44px;border:1px solid var(--line);border-radius:10px;background:var(--card);font-weight:700;cursor:pointer}
+.tg button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+@media(max-width:400px){.st button{width:38px}.st input{width:52px}}
+</style>
+<h2>Χαρτονομίσματα <span id="sN">0,00 €</span></h2>
+<div id="notes"></div>
+
+<h2>Κέρματα <span id="sC">0,00 €</span></h2>
+<h3>Χύμα <span id="sL">0,00 €</span></h3>
+<div id="loose"></div>
+<h3>Μασουράκια <span id="sR">0,00 €</span></h3>
+<div id="rolls"></div>
+
+<style>
+.cd{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:8px;align-items:center;padding:6px 0;border-bottom:1px solid var(--line)}
+.eu{position:relative;display:block}.eu input{width:100%;padding-right:30px!important}.eu::after{content:'€';position:absolute;right:10px;top:50%;transform:translateY(-50%);font-weight:700;font-size:18px;color:var(--mut);pointer-events:none}
+.cd b{color:var(--mut);width:28px}
+.cd input{height:44px;border:1px solid var(--line);border-radius:10px;padding:0 10px;font-size:18px;text-align:right;background:var(--bg)}
+.cd button{width:44px;height:44px;border:1px solid var(--line);border-radius:10px;background:var(--card);font-size:20px;cursor:pointer}
+.add{margin-top:10px;width:100%;height:48px;border:1px dashed var(--mut);border-radius:12px;background:none;font-weight:700;cursor:pointer}
+</style>
+<h2>Κάρτες <span id="sK">0,00 €</span></h2>
+<div id="cards"></div>
+<button class="add" id="addC" type="button">+ Προσθήκη κάρτας</button>
+
+<style>
+.tot{margin-top:32px;border-radius:16px;background:var(--card);padding:8px 16px}
+.tot div{white-space:nowrap;display:flex;justify-content:space-between;gap:12px;padding:10px 0;border-bottom:1px solid var(--line);font-weight:700;font-variant-numeric:tabular-nums}
+.tot div:last-child{border:0}
+.tot .big{font-size:20px}
+.key{white-space:nowrap;margin:12px 0 0;background:var(--acc);border:1px solid var(--gold);color:#101418;border-radius:16px;padding:16px;display:flex;justify-content:space-between;align-items:baseline;gap:12px;flex-wrap:wrap}
+.key span{font-weight:700}
+.key b{font-size:30px;line-height:1;font-weight:800;font-variant-numeric:tabular-nums}
+.act{display:flex;gap:8px;margin-top:16px}
+.act button{flex:1;height:48px;border-radius:12px;border:1px solid var(--line);background:var(--card);font-weight:700;cursor:pointer}
+.act #pdf{background:var(--acc);color:#101418;border-color:var(--gold)}
+.act #cp{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.neg{color:var(--neg)}
+#msg{color:var(--mut);text-align:center;min-height:24px;margin:8px 0 0}
+.bar{position:fixed;left:0;right:0;bottom:0;background:#101418;color:#fff;padding:10px 16px calc(10px + env(safe-area-inset-bottom));display:flex;justify-content:center;gap:14px;font-weight:700;font-variant-numeric:tabular-nums;font-size:14px;white-space:nowrap}
+.bar b{color:var(--acc)}
+</style>
+<h2>Σύνολα</h2>
+<div class="tot">
+  <div><span>Χάρτινα</span><span id="tN">0,00 €</span></div>
+  <div><span>Κέρματα</span><span id="tC">0,00 €</span></div>
+  <div class="big"><span>Μετρητά</span><span id="tM">0,00 €</span></div>
+  <div><span>Κάρτες</span><span id="tK">0,00 €</span></div>
+  <div class="big"><span>Σύνολο</span><span id="tA">0,00 €</span></div>
+</div>
+<div class="key"><span>Μετρητά χωρίς πάγιο</span><b id="tX">0,00 €</b></div>
+<div id="edw"><p id="edt" class="edt" hidden></p></div>
+<button id="sv" class="sv" type="button" hidden>Αποθήκευση</button>
+<div class="act">
+  <button id="pdf" type="button">PDF</button>
+  <button id="cp" type="button">Αντιγραφή</button>
+  <button id="rs" type="button">Νέα</button>
+  <button id="del" type="button" hidden>Διαγραφή</button>
+</div>
+<p id="msg"></p>
+<style>
+.sv{margin-top:16px;width:100%;height:52px;border-radius:12px;border:0;background:#101418;color:#fff;font-weight:800;font-size:17px;cursor:pointer;outline:1px solid #2a3138}
+.edt{margin:12px 0 0;padding:10px 12px;border-radius:10px;background:var(--card);border-left:5px solid var(--gold);font-weight:700}
+.hi{display:grid;grid-template-columns:minmax(0,1fr) auto auto;gap:8px;align-items:center;padding:10px 0;border-bottom:1px solid var(--line)}
+.hi .d{font-weight:800;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.hi .d small{display:block;font-weight:600;font-size:13px;color:var(--mut);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.hi .x{text-align:right;font-weight:800;white-space:nowrap;font-variant-numeric:tabular-nums}
+.hi button{height:44px;padding:0 12px;border:1px solid var(--line);border-radius:10px;background:var(--card);font-weight:700;cursor:pointer}
+.hi.on{background:var(--card);border-radius:10px;padding-inline:8px}
+#hnote{color:var(--mut)}
+</style>
+<h2 id="hh" hidden>Ιστορικό <span id="hc"></span></h2>
+<p id="hnote"></p>
+<div id="hist"></div>
+</main>
+<div id="rep" style="position:fixed;left:-10000px;top:0;width:794px;background:#fff;color:#101418;padding:48px;font:15px/1.5 Manrope,sans-serif"></div>
+<div class="bar"><span>Μετρητά <span id="bM">0,00</span></span><span>Κάρτες <span id="bK">0,00</span></span><span>Χωρίς πάγιο <b id="bX">0,00</b></span></div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+<script>
+{
+const NOTES=[500,200,100,50,20,10,5];
+const COINS=[2,1,0.5];
+const ROLLS=[{k:'r050_10',c:'0,50 €',v:10},{k:'r050_20',c:'0,50 €',v:20},{k:'r1_25',c:'1 €',v:25},{k:'r2_50',c:'2 €',v:50}];
+const KEY='tameio-v1';
+const fresh=()=>({pagio:500,mode:'loose',n:{},la:{},r:{},cards:[''],date:new Date().toLocaleDateString('el-GR')});
+const eur=x=>x.toLocaleString('el-GR',{minimumFractionDigits:2,maximumFractionDigits:2})+' €';
+const num=x=>{const v=parseFloat(String(x).replace(',','.'));return isFinite(v)?v:0};
+const show=x=>{const v=num(x);return v?v.toFixed(2).replace('.',','):''};
+const atm=el=>{const d=el.value.replace(/\D/g,'').replace(/^0+/,'');const v=d?(parseInt(d,10)/100).toFixed(2).replace('.',','):'';el.value=v;return v};
+const r2=x=>Math.round(x*100)/100;
+const $=i=>document.getElementById(i);
+let S;
+
+function stepRow(grp,key,label,sub){
+  return `<div class="row"><div class="lb">${label}</div>
+  <div class="st"><button type="button" data-g="${grp}" data-k="${key}" data-d="-1" aria-label="Μείον">−</button>
+  <input type="number" inputmode="numeric" min="0" step="1" id="${grp}_${key}" data-g="${grp}" data-k="${key}" value="${S[grp][key]||''}" placeholder="0">
+  <button type="button" data-g="${grp}" data-k="${key}" data-d="1" aria-label="Συν">+</button></div>
+  <div class="am" id="a_${grp}_${key}">0,00 €</div></div>`;
+}
+function lbl(v){return v>=1?v+' €':eur(v).replace(' €','')+' €'}
+
+function render(){
+  $('pagio').value=S.pagio;
+  $('dt').textContent=S.date;
+  $('notes').innerHTML=NOTES.map(v=>stepRow('n',v,lbl(v),'τεμάχια')).join('');
+  $('loose').innerHTML=COINS.map(v=>`<div class="row la"><div class="lb">${lbl(v)}</div><span class="eu"><input type="text" inputmode="numeric" autocomplete="off" id="la_${v}" data-la="${v}" value="${show(S.la[v])}" placeholder="0,00" aria-label="Χύμα ${lbl(v)} ποσό"></span></div>`).join('');
+  $('rolls').innerHTML=ROLLS.map(o=>stepRow('r',o.k,`${o.c} <small>× ${o.v} €</small>`,'μασουράκια')).join('');
+  renderCards();
+  calc();
+}
+function renderCards(){
+  $('cards').innerHTML=S.cards.map((c,i)=>`<div class="cd"><b>${i+1}</b>
+  <span class="eu"><input type="text" inputmode="numeric" autocomplete="off" id="c_${i}" data-c="${i}" value="${show(c)}" placeholder="0,00" aria-label="Κάρτα ${i+1}"></span>
+  <button type="button" data-x="${i}" aria-label="Διαγραφή">×</button></div>`).join('');
+}
+function setMode(){
+  $('tL').setAttribute('aria-pressed',S.mode==='loose');
+  $('tR').setAttribute('aria-pressed',S.mode==='rolls');
+  $('loose').hidden=false; // χύμα πάντα ορατά
+  $('rolls').hidden=S.mode!=='rolls';
+}
+function calc(){
+  let N=0,C=0,K=0;
+  NOTES.forEach(v=>{const a=v*(+S.n[v]||0);N+=a;$('a_n_'+v).textContent=eur(a)});
+  let CL=0,CR=0;COINS.forEach(v=>{CL+=num(S.la[v])});
+  ROLLS.forEach(o=>{const a=o.v*(+S.r[o.k]||0);CR+=a;$('a_r_'+o.k).textContent=eur(a)});
+  C=CL+CR;$('sL').textContent=eur(r2(CL));$('sR').textContent=eur(r2(CR));
+  S.cards.forEach(c=>K+=num(c));
+  N=r2(N);C=r2(C);K=r2(K);
+  const M=r2(N+C),A=r2(M+K),X=r2(M-num(S.pagio));
+  $('sN').textContent=$('tN').textContent=eur(N);
+  $('sC').textContent=$('tC').textContent=eur(C);
+  $('sK').textContent=$('tK').textContent=eur(K);
+  $('tM').textContent=eur(M);$('tA').textContent=eur(A);$('tX').textContent=eur(X);
+  $('bM').textContent=eur(M).replace(' €','');$('bK').textContent=eur(K).replace(' €','');$('bX').textContent=eur(X).replace(' €','');
+  $('tX').classList.toggle('neg',X<0);
+  save();
+  return {N,C,K,M,A,X};
+}
+function repHTML(t){
+  const tr=(a,b,c,st)=>`<tr${st?` style="${st}"`:''}><td style="padding:6px 0">${a}</td><td style="text-align:right">${b||''}</td><td style="text-align:right;font-weight:700">${c}</td></tr>`;
+  const hd=x=>`<tr><td colspan="3" style="padding:16px 0 4px;font-weight:800;font-size:17px;border-bottom:2px solid #101418">${x}</td></tr>`;
+  let h=`<div style="display:flex;justify-content:space-between;align-items:baseline"><div style="font-size:30px;font-weight:800">Παράδοση ταμείου</div><div>${S.date}</div></div><div style="margin:4px 0 8px">Πάγιο: <b>${eur(num(S.pagio))}</b></div><table style="width:100%;border-collapse:collapse">`;
+  h+=hd('Χαρτονομίσματα');NOTES.forEach(v=>{const q=+S.n[v]||0;if(q)h+=tr(v+' €',q+' τεμ.',eur(v*q))});h+=tr('Σύνολο χάρτινα','',eur(t.N),'border-top:1px solid #ccc');
+  h+=hd('Κέρματα χύμα');COINS.forEach(v=>{const a=num(S.la[v]);if(a)h+=tr(lbl(v),'',eur(a))});
+  h+=tr('Σύνολο χύμα','',eur(r2(COINS.reduce((a,v)=>a+num(S.la[v]),0))),'border-top:1px solid #ccc');h+=hd('Μασουράκια');ROLLS.forEach(o=>{const q=+S.r[o.k]||0;if(q)h+=tr(`${o.c} σε μασουράκι ${o.v} €`,q+' τεμ.',eur(o.v*q))});h+=tr('Σύνολο μασουράκια','',eur(ROLLS.reduce((a,o)=>a+o.v*(+S.r[o.k]||0),0)),'border-top:1px solid #ccc');h+=tr('Σύνολο κέρματα','',eur(t.C),'font-weight:800');
+  h+=hd('Κάρτες');S.cards.forEach((c,i)=>{if(num(c))h+=tr('Κάρτα '+(i+1),'',eur(num(c)))});h+=tr('Σύνολο κάρτες','',eur(t.K),'border-top:1px solid #ccc');
+  h+=hd('Σύνολα');h+=tr('Χάρτινα','',eur(t.N))+tr('Κέρματα','',eur(t.C))+tr('Μετρητά','',eur(t.M))+tr('Κάρτες','',eur(t.K))+tr('Σύνολο (μετρητά + κάρτες)','',eur(t.A));
+  h+=`</table><div style="margin-top:16px;background:#ffd84a;border-radius:12px;padding:14px 16px;display:flex;justify-content:space-between;font-weight:800;font-size:20px"><span>Μετρητά χωρίς πάγιο</span><span>${eur(t.X)}</span></div>`;
+  h+=`<div style="display:flex;gap:48px;margin-top:56px"><div style="flex:1;border-top:1px solid #101418;padding-top:6px">Παρέδωσε</div><div style="flex:1;border-top:1px solid #101418;padding-top:6px">Παρέλαβε</div></div>`;
+  return h;
+}
+async function makePdf(){
+  const m=$('msg');
+  if(!window.html2canvas||!window.jspdf){m.textContent='Το PDF δεν φόρτωσε ακόμα. Δοκίμασε ξανά.';return}
+  m.textContent='Δημιουργία PDF...';
+  try{
+    const t=calc(),r=$('rep');r.innerHTML=repHTML(t);
+    const cv=await html2canvas(r,{scale:2,backgroundColor:'#fff'});
+    const pdf=new jspdf.jsPDF({unit:'mm',format:'a4'});
+    const w=210,h=cv.height*w/cv.width;
+    pdf.addImage(cv.toDataURL('image/jpeg',0.92),'JPEG',0,0,w,Math.min(h,297));
+    const blob=pdf.output('blob');
+    const fn='Tameio '+S.date.replace(/\//g,'-')+'.pdf';
+    const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=fn;document.body.appendChild(a);a.click();a.remove();
+    setTimeout(()=>URL.revokeObjectURL(a.href),4000);m.textContent='Το PDF αποθηκεύτηκε.'
+  }catch(e){m.textContent=e&&e.code==='declined'?'Ακυρώθηκε.':e&&e.code==='host_unavailable'?'Άνοιξε τη σελίδα σε browser για να σωθεί το PDF.':'Δεν έγινε το PDF.'}
+}
+let db=null,editId=null,H=[];
+const BR=()=>{try{return window.parent&&window.parent.__tameioBridge}catch(e){return null}};
+const isoOf=d=>{const m=String(d).match(/(\d{1,2})\/(\d{1,2})\/(\d{4})/);return m?m[3]+'-'+m[2].padStart(2,'0')+'-'+m[1].padStart(2,'0'):new Date().toISOString().slice(0,10)};
+const esc=x=>String(x??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+function showEdit(){const e=$('edt');if(editId){const h=H.find(x=>x.id===editId);e.textContent='Επεξεργασία: '+(h?h.date+' '+(h.time||''):'αποθηκευμένη παράδοση');e.hidden=false;$('sv').textContent='Αποθήκευση αλλαγών';$('del').hidden=false}else{e.hidden=true;$('sv').textContent='Αποθήκευση';$('del').hidden=true}renderHist()}
+function renderHist(){
+  $('hc').textContent=H.length?H.length+'':'';
+  $('hist').innerHTML=H.map(h=>{const t=h.totals||{};return `<div class="hi${h.id===editId?' on':''}"><div class="d">${esc(h.date)} ${esc(h.time||'')}<small>Μετρητά ${esc(eur(+t.M||0))} · Κάρτες ${esc(eur(+t.K||0))}</small></div><div class="x">${esc(eur(+t.X||0))}</div><button type="button" data-o="${esc(h.id)}">Άνοιγμα</button></div>`}).join('');
+}
+async function loadH(){
+  const B=BR();
+  try{H=await B.list();$('hnote').textContent=H.length?'':'Δεν υπάρχουν ακόμα αποθηκευμένες παραδόσεις.';renderHist()}
+  catch(e){$('hnote').textContent='Το ιστορικό δεν φορτώνει.'}
+}
+async function initDb(){
+  if(!BR()){$('hnote').textContent='Το ιστορικό δεν είναι διαθέσιμο εδώ.';return}
+  db=true;$('sv').hidden=false;$('hh').hidden=false;
+  $('hnote').textContent='Φόρτωση...';
+  loadH();
+}
+async function saveDb(){
+  if(!db)return;
+  const t=calc(),now=new Date(),b=$('sv'),old=editId?H.find(x=>x.id===editId):null;
+  const rec={day:isoOf(S.date),date:S.date,time:old?(old.time||''):now.toLocaleTimeString('el-GR',{hour:'2-digit',minute:'2-digit'}),
+    pagio:num(S.pagio),n:S.n,la:S.la,r:S.r,cards:S.cards.filter(c=>num(c)).map(c=>show(c)),totals:t};
+  b.disabled=true;
+  try{
+    const id=await BR().save(editId,rec);editId=id||editId;
+    await loadH();
+    $('msg').textContent='Αποθηκεύτηκε.';showEdit();
+  }catch(e){$('msg').textContent='Δεν αποθηκεύτηκε. Δοκίμασε ξανά.'}
+  b.disabled=false;
+}
+function openH(id){
+  const h=H.find(x=>x.id===id);if(!h)return;
+  S=Object.assign(fresh(),{pagio:h.pagio??500,n:{...(h.n||{})},la:{...(h.la||{})},r:{...(h.r||{})},cards:(h.cards&&h.cards.length?[...h.cards]:['']),date:h.date||fresh().date});
+  editId=id;render();showEdit();$('msg').textContent='';window.scrollTo({top:0,behavior:'smooth'});
+}
+async function delH(){
+  if(!db||!editId)return;
+  try{await BR().del(editId);editId=null;S=fresh();render();await loadH();showEdit();$('msg').textContent='Διαγράφηκε.'}catch(e){$('msg').textContent='Δεν διαγράφηκε.'}
+}
+function save(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}}
+
+document.addEventListener('input',e=>{
+  const t=e.target;
+  if(t.id==='pagio'){S.pagio=t.value;calc();return}
+  if(t.dataset.g){const v=Math.max(0,parseInt(t.value)||0);S[t.dataset.g][t.dataset.k]=v||'';calc();return}
+  if(t.dataset.la){S.la[t.dataset.la]=atm(t);calc();return}
+  if(t.dataset.c!==undefined){S.cards[+t.dataset.c]=atm(t);calc()}
+});
+document.addEventListener('click',e=>{
+  const b=e.target.closest('button');if(!b)return;
+  if(b.dataset.d){const g=b.dataset.g,k=b.dataset.k,v=Math.max(0,(+S[g][k]||0)+(+b.dataset.d));S[g][k]=v||'';$(g+'_'+k).value=v||'';calc();return}
+  if(b.dataset.x!==undefined){S.cards.splice(+b.dataset.x,1);if(!S.cards.length)S.cards=[''];renderCards();calc();return}
+  if(b.id==='addC'){S.cards.push('');renderCards();calc();$('c_'+(S.cards.length-1)).focus();return}
+  if(b.id==='rs'){
+    if(b.dataset.ok){S=fresh();render();b.textContent='Νέα';delete b.dataset.ok;editId=null;showEdit();$('msg').textContent='Νέα παράδοση.';return}
+    b.dataset.ok=1;b.textContent='Σίγουρα;';setTimeout(()=>{b.textContent='Νέα';delete b.dataset.ok},3000);return}
+  if(b.id==='pdf'){makePdf();return}
+  if(b.id==='sv'){saveDb();return}
+  if(b.dataset.o){openH(b.dataset.o);return}
+  if(b.id==='del'){if(b.dataset.ok){delH();return}b.dataset.ok=1;b.textContent='Σίγουρα;';setTimeout(()=>{b.textContent='Διαγραφή';delete b.dataset.ok},3000);return}
+  if(b.id==='cp'){
+    const t=calc();
+    const L=[`Παράδοση ταμείου ${S.date}`,`Πάγιο: ${eur(num(S.pagio))}`,'','Χαρτονομίσματα:'];
+    NOTES.forEach(v=>{if(+S.n[v])L.push(`  ${v} € x ${S.n[v]} = ${eur(v*S.n[v])}`)});
+    L.push('Κέρματα χύμα:');
+    COINS.forEach(v=>{if(num(S.la[v]))L.push(`  ${lbl(v)}: ${eur(num(S.la[v]))}`)});
+    {L.push('Μασουράκια:');ROLLS.forEach(o=>{if(+S.r[o.k])L.push(`  ${o.c} (${o.v} €) x ${S.r[o.k]} = ${eur(o.v*S.r[o.k])}`)})}
+    L.push('Κάρτες:');S.cards.forEach((c,i)=>{if(num(c))L.push(`  ${i+1}. ${eur(num(c))}`)});
+    L.push('',`Χάρτινα: ${eur(t.N)}`,`Κέρματα: ${eur(t.C)}`,`Μετρητά: ${eur(t.M)}`,`Κάρτες: ${eur(t.K)}`,`Σύνολο: ${eur(t.A)}`,`Μετρητά χωρίς πάγιο: ${eur(t.X)}`);
+    navigator.clipboard.writeText(L.join('\n')).then(()=>$('msg').textContent='Αντιγράφηκε.',()=>$('msg').textContent='Η αντιγραφή δεν επιτράπηκε.');
+  }
+});
+
+function start(d){
+  let s=d&&d.S;
+  if(!s){try{s=JSON.parse(localStorage.getItem(KEY))}catch(e){}}
+  S=Object.assign(fresh(),s||{});if(!S.la)S.la={};
+  render();
+  initDb();
+}
+start({});
+}
+</script>
+</body>
+</html>
