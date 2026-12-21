@@ -3,7 +3,7 @@ import { Link, Navigate } from 'react-router-dom'
 import { supabase } from '../lib/supabase'
 import { useAuth } from '../context/AuthContext'
 
-// Μέτρημα Μπάρμαν: αυτόνομη εφαρμογή, δικός της πίνακας bar_days (ανά εταιρεία)
+// Gagarin: αυτόνομη εφαρμογή, δικός της πίνακας bar_days (ανά εταιρεία)
 export default function Barman() {
   const { role, isPlatformAdmin, profile } = useAuth()
   const [html, setHtml] = useState(null)
@@ -36,7 +36,7 @@ export default function Barman() {
   return (
     <div className="embed">
       {canHub && <div className="embed-bar"><Link to="/">← My Business</Link></div>}
-      {html ? <iframe key={profile.company_id} srcDoc={html} title="Μέτρημα Μπάρμαν" allow="clipboard-write; fullscreen" /> : <div className="hub"><p>Φόρτωση…</p></div>}
+      {html ? <iframe key={profile.company_id} srcDoc={html} title="Gagarin" allow="clipboard-write; fullscreen" /> : <div className="hub"><p>Φόρτωση…</p></div>}
     </div>
   )
 }
