@@ -23,7 +23,6 @@ import Reports from './pages/Reports'
 import MyBusiness, { EmbeddedApp, EventsApp } from './pages/MyBusiness'
 import Barman from './pages/Barman'
 import Tameio from './pages/Tameio'
-import Chrimatorroi from './pages/Chrimatorroi'
 import Pnl from './pages/Pnl'
 import Offers from './pages/Offers'
 
@@ -78,7 +77,6 @@ function Gate() {
           <Route path="/pnl" element={<Pnl />} />
           <Route path="/barman" element={<Barman />} />
           <Route path="/tameio" element={<Tameio />} />
-          <Route path="/chrimatorroi" element={<Chrimatorroi />} />
           <Route element={<Layout />}>
             <Route path="/dashboard" element={<Dashboard />} />
             <Route path="/stores" element={<Feature name="stores"><Stores /></Feature>} />
