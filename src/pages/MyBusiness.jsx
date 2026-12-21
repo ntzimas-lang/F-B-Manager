@@ -78,7 +78,13 @@ const EV_HIDE = {
 // Στην ψηφιακή, μετά τη σύνδεση ανοίγει το Events αντί για τον Πίνακα Ελέγχου
 const EV_START = "<script>(function(){var gl=document.getElementById('sidebar-group-physical');if(gl)gl.textContent='Κλείσιμο Ταμείου';var w=document.getElementById('dm-app-wrap');if(!w)return;var done=false;function go(){if(done)return;if(getComputedStyle(w).display!=='none'){var b=document.getElementById('side-nav-dm-events');if(b){done=true;b.click()}}}new MutationObserver(go).observe(w,{attributes:true,attributeFilter:['style','class']});go()})()</script>"
 // Στη φυσική δεν εμφανίζονται στοιχεία της ψηφιακής (ούτε στον Πίνακα Ελέγχου)
-const evPatch = (html, mode) => mode === 'physical' ? html.replace('statsHTML + eventsTableHTML + dmStatsHTML;', 'statsHTML + eventsTableHTML;') : html
+const evPatch = (html, mode) => {
+  if (mode === 'physical') return html.replace('statsHTML + eventsTableHTML + dmStatsHTML;', 'statsHTML + eventsTableHTML;')
+  // Ψηφιακή: η αναφορά ταμείων ανά Event δείχνει μόνο το ψηφιακό κλείσιμο
+  return html
+    .replace(/\(typeof EVENTS!=='undefined' \? EVENTS : \[\]\)\.forEach\(rec=>\{[^\n]*\n/, '')
+    .replace(/\(typeof EVENTS2!=='undefined' \? EVENTS2 : \[\]\)\.forEach\(rec=>\{[^\n]*\n/, '')
+}
 const EV_TITLE = { physical: 'Events Φυσική μάρκα', digital: 'Events Ψηφιακή μάρκα' }
 
 export function EventsApp({ mode }) {
