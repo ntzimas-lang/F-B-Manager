@@ -73,6 +73,8 @@ function Gate() {
           <Route path="/" element={<MyBusiness />} />
           <Route path="/app/:id" element={<EmbeddedApp />} />
           <Route path="/events" element={<EventsApp />} />
+          <Route path="/events/fysiki" element={<EventsApp mode="physical" />} />
+          <Route path="/events/psifiaki" element={<EventsApp mode="digital" />} />
           <Route path="/pnl" element={<Pnl />} />
           <Route path="/barman" element={<Barman />} />
           <Route path="/tameio" element={<Tameio />} />
