@@ -14,27 +14,26 @@ export default function MyBusiness() {
       <div className="hub-inner">
         <h1>My Business</h1>
         <p className="hub-sub">Οι εφαρμογές της δουλειάς μου σε ένα μέρος</p>
-        <div className="hub-grid" style={{ alignItems: "start" }}>
-          {(() => { const COL = ['events-fysiki', 'events-psifiaki']; const COL3 = ['barman', 'paradosi']; const SMALL = { minHeight: 0, zoom: 0.55 }; const card = (a, small) => {
+        <div className="hub-grid" style={{ alignItems: "stretch" }}>
+          {(() => { const SMALL = { minHeight: 0, zoom: 0.55 }; const card = (a, small, pos) => {
             const body = (<><div className="hub-ico">{(() => { const I = ICONS[a.icon] || LayoutGrid; return <I size={34} strokeWidth={1.5} /> })()}</div><h2>{a.title}</h2><p>{a.desc}</p>{!a.to && !a.url && <span className="hub-soon">Σύντομα</span>}</>)
-            if (a.to) return <Link key={a.id} to={a.to} className="hub-card" style={small ? SMALL : undefined}>{body}</Link>
-            if (a.url && a.external) return <a key={a.id} href={a.url} target="_blank" rel="noreferrer" className="hub-card" style={small ? SMALL : undefined}>{body}</a>
-            if (a.url) return <Link key={a.id} to={`/app/${a.id}`} className="hub-card" style={small ? SMALL : undefined}>{body}</Link>
-            return <div key={a.id} className="hub-card off" style={small ? SMALL : undefined}>{body}</div>
+            if (a.to) return <Link key={a.id} to={a.to} className="hub-card" style={small ? SMALL : pos}>{body}</Link>
+            if (a.url && a.external) return <a key={a.id} href={a.url} target="_blank" rel="noreferrer" className="hub-card" style={small ? SMALL : pos}>{body}</a>
+            if (a.url) return <Link key={a.id} to={`/app/${a.id}`} className="hub-card" style={small ? SMALL : pos}>{body}</Link>
+            return <div key={a.id} className="hub-card off" style={small ? SMALL : pos}>{body}</div>
           }
           const find = (id) => BUSINESS_APPS.find((x) => x.id === id)
-          const col = COL.map(find).filter(Boolean)
-          const col3 = COL3.map(find).filter(Boolean)
-          const fb = find('fb'), pnl = find('pnl'), cash = find('chrimatorroi')
-          const rest = BUSINESS_APPS.filter((x) => !COL.includes(x.id) && !COL3.includes(x.id) && !['fb', 'pnl', 'chrimatorroi'].includes(x.id))
-          const flex = { display: 'flex', flexDirection: 'column', gap: 20 }
-          const out = [
-            <div key="hub-col1" style={flex}>{fb && card(fb)}{pnl && card(pnl)}</div>,
-            <div key="hub-col2" style={flex}>{col.map((c) => card(c))}</div>,
-            <div key="hub-col3" style={flex}>{col3.map((c) => card(c))}</div>,
-            ...rest.map((c) => card(c)),
-            cash && <div key="hub-cash" style={{ gridColumn: '-2 / -1' }}>{card(cash, true)}</div>,
-          ].filter(Boolean)
+          const wide = typeof window !== 'undefined' && window.innerWidth >= 1000
+          if (wide) {
+            // Σταθερή διάταξη: 3 στήλες × 2 ίσιες σειρές + μικρή κάρτα δεξιά
+            const POS = { fb: [1, 1], pnl: [1, 2], 'events-fysiki': [2, 1], 'events-psifiaki': [2, 2], barman: [3, 1], paradosi: [3, 2] }
+            const out = BUSINESS_APPS.filter((x) => POS[x.id]).map((a) => card(a, false, { gridColumn: POS[a.id][0], gridRow: POS[a.id][1] }))
+            const cash = find('chrimatorroi')
+            if (cash) out.push(<div key="hub-cash" style={{ gridColumn: 4, gridRow: 1, alignSelf: 'start' }}>{card(cash, true)}</div>)
+            BUSINESS_APPS.filter((x) => !POS[x.id] && x.id !== 'chrimatorroi').forEach((a) => out.push(card(a, false, { gridRow: 3 })))
+            return out
+          }
+          const out = BUSINESS_APPS.map((a) => card(a, a.id === 'chrimatorroi'))
           return out })()}
         </div>
         <div className="hub-foot">{session?.user?.email} · <button onClick={signOut}>Αποσύνδεση</button></div>
