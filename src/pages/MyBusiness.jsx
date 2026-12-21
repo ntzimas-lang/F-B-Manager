@@ -71,9 +71,11 @@ export function AppShell({ title, children }) {
 
 // Το Events (αυτόνομη εφαρμογή με δική της σύνδεση) φορτώνεται μόνο μετά τη σύνδεση στο My Business, χωρίς δημόσιο αρχείο
 const EV_HIDE = {
-  physical: '#sidebar-group-digital,#side-nav-dm-signup,#side-nav-dm-tameio,#side-nav-dm-bar,#side-nav-dm-customers',
-  digital: '#sidebar-group-physical,#side-nav-tameio,#side-nav-tameio2,#side-nav-tameio3',
+  physical: '#side-nav-dm-events,#sidebar-group-digital,#side-nav-dm-signup,#side-nav-dm-tameio,#side-nav-dm-bar,#side-nav-dm-customers,#side-nav-dm-users',
+  digital: '#side-nav-dashboard,#side-nav-staff,#sidebar-group-physical,#side-nav-tameio,#side-nav-tameio2,#side-nav-tameio3',
 }
+// Στην ψηφιακή, μετά τη σύνδεση ανοίγει το Events αντί για τον Πίνακα Ελέγχου
+const EV_START = "<script>(function(){var w=document.getElementById('dm-app-wrap');if(!w)return;var done=false;function go(){if(done)return;if(getComputedStyle(w).display!=='none'){var b=document.getElementById('side-nav-dm-events');if(b){done=true;b.click()}}}new MutationObserver(go).observe(w,{attributes:true,attributeFilter:['style','class']});go()})()</script>"
 const EV_TITLE = { physical: 'Events Φυσική μάρκα', digital: 'Events Ψηφιακή μάρκα' }
 
 export function EventsApp({ mode }) {
@@ -81,7 +83,7 @@ export function EventsApp({ mode }) {
   const [html, setHtml] = useState(null)
   const allowed = true
   const canHub = isPlatformAdmin || role === 'super_user'
-  useEffect(() => { if (allowed) import('../apps/events.html?raw').then((m) => setHtml(EV_HIDE[mode] ? m.default.replace('</head>', `<style>${EV_HIDE[mode]}{display:none !important}</style></head>`) : m.default)) }, [allowed, mode])
+  useEffect(() => { if (allowed) import('../apps/events.html?raw').then((m) => setHtml(EV_HIDE[mode] ? m.default.replace('</head>', `<style>${EV_HIDE[mode]}{display:none !important}</style></head>`).replace('</body>', (mode === 'digital' ? EV_START : '') + '</body>') : m.default)) }, [allowed, mode])
   if (!profile) return <div style={{ padding: 40, fontFamily: 'system-ui' }}>Φόρτωση...</div>
   if (!allowed) return <Navigate to="/dashboard" replace />
   return (
