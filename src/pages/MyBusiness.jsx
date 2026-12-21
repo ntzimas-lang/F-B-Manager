@@ -77,6 +77,8 @@ const EV_HIDE = {
 }
 // Στην ψηφιακή, μετά τη σύνδεση ανοίγει το Events αντί για τον Πίνακα Ελέγχου
 const EV_START = "<script>(function(){var gl=document.getElementById('sidebar-group-physical');if(gl)gl.textContent='Κλείσιμο Ταμείου';var w=document.getElementById('dm-app-wrap');if(!w)return;var done=false;function go(){if(done)return;if(getComputedStyle(w).display!=='none'){var b=document.getElementById('side-nav-dm-events');if(b){done=true;b.click()}}}new MutationObserver(go).observe(w,{attributes:true,attributeFilter:['style','class']});go()})()</script>"
+// Στη φυσική δεν εμφανίζονται στοιχεία της ψηφιακής (ούτε στον Πίνακα Ελέγχου)
+const evPatch = (html, mode) => mode === 'physical' ? html.replace('statsHTML + eventsTableHTML + dmStatsHTML;', 'statsHTML + eventsTableHTML;') : html
 const EV_TITLE = { physical: 'Events Φυσική μάρκα', digital: 'Events Ψηφιακή μάρκα' }
 
 export function EventsApp({ mode }) {
@@ -84,7 +86,7 @@ export function EventsApp({ mode }) {
   const [html, setHtml] = useState(null)
   const allowed = true
   const canHub = isPlatformAdmin || role === 'super_user'
-  useEffect(() => { if (allowed) import('../apps/events.html?raw').then((m) => setHtml(EV_HIDE[mode] ? m.default.replace('</head>', `<style>${EV_HIDE[mode]}{display:none !important}</style></head>`).replace('</body>', (mode === 'digital' ? EV_START : '') + '</body>') : m.default)) }, [allowed, mode])
+  useEffect(() => { if (allowed) import('../apps/events.html?raw').then((m) => setHtml(EV_HIDE[mode] ? evPatch(m.default, mode).replace('</head>', `<style>${EV_HIDE[mode]}{display:none !important}${mode === 'physical' ? ' .field:has(#f-dm-event),.field:has(#f2-dm-event){display:none !important}' : ''}</style></head>`).replace('</body>', (mode === 'digital' ? EV_START : '') + '</body>') : m.default)) }, [allowed, mode])
   if (!profile) return <div style={{ padding: 40, fontFamily: 'system-ui' }}>Φόρτωση...</div>
   if (!allowed) return <Navigate to="/dashboard" replace />
   return (
