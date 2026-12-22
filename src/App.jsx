@@ -24,6 +24,7 @@ import MyBusiness, { EmbeddedApp, EventsApp } from './pages/MyBusiness'
 import Barman from './pages/Barman'
 import Tameio from './pages/Tameio'
 import Pnl from './pages/Pnl'
+import Access from './pages/Access'
 import Offers from './pages/Offers'
 
 function Feature({ name, children }) {
@@ -75,6 +76,7 @@ function Gate() {
           <Route path="/events/fysiki" element={<EventsApp mode="physical" />} />
           <Route path="/events/psifiaki" element={<EventsApp mode="digital" />} />
           <Route path="/pnl" element={<Pnl />} />
+          <Route path="/access" element={<Access />} />
           <Route path="/barman" element={<Barman />} />
           <Route path="/tameio" element={<Tameio />} />
           <Route element={<Layout />}>
