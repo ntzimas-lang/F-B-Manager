@@ -45,10 +45,39 @@ const box = { background: '#fff', border: '1px solid #c8d6ea', borderRadius: 16,
 const h2 = { margin: '0 0 4px', fontSize: 18, color: '#16407a' }
 const sub = { margin: '0 0 12px', fontSize: 13, color: '#5b6b80' }
 
+const TABS = [
+  ['all', 'Γενικά'],
+  ['fb', 'F&B Manager'],
+  ['fysiki', 'Events Φυσική'],
+  ['psifiaki', 'Events Ψηφιακή'],
+  ['barman', 'Gagarin'],
+  ['mtg', 'MTG'],
+  ['pnl', 'PNL'],
+  ['cash', 'Χρηματορροή'],
+]
+const SEES = {
+  barman: () => 'Μέτρημα ανά πόστο (5 πόστα), αλλαγή τιμών ανά μέρα, ιστορικό βραδιών',
+  mtg: () => 'Μέτρηση ταμείου (χαρτονομίσματα, κέρματα, κάρτες), PDF και αντιγραφή κειμένου',
+  pnl: () => 'Υπολογισμός P&L εστιατορίου με λειτουργικούς δείκτες',
+  fysiki: () => 'Πίνακας Ελέγχου, Στοιχεία Εργαζομένων, Κλείσιμο Με/Χωρίς Μάρκες',
+  fb: (u) => (ROLE_MODULES[u.role] ? ROLE_MODULES[u.role].map((m) => MOD[m] || m).join(', ') : 'Όλες οι ενότητες') + ({ store_manager: ' · μόνο το κατάστημά του', shift_manager: ' · μόνο το κατάστημά του, χωρίς κόστη και εξαγωγές', accounting: ' · μόνο ανάγνωση' }[u.role] || ''),
+}
+const pill = (on) => ({ padding: '8px 14px', borderRadius: 999, border: '1px solid ' + (on ? '#16407a' : '#c8d6ea'), background: on ? '#16407a' : '#fff', color: on ? '#fff' : '#16407a', fontWeight: 700, fontSize: 14, cursor: 'pointer', fontFamily: 'inherit' })
+
+function Table({ cols, rows }) {
+  return (
+    <table style={{ borderCollapse: 'collapse', width: '100%' }}>
+      <thead><tr>{cols.map((c) => <th key={c} style={th}>{c}</th>)}</tr></thead>
+      <tbody>{rows.map((r, i) => <tr key={i}>{r.map((c, j) => <td key={j} style={{ ...td, fontWeight: j === 0 ? 700 : 400 }}>{c}</td>)}</tr>)}</tbody>
+    </table>
+  )
+}
+
 export default function Access() {
   const { role, isPlatformAdmin, profile } = useAuth()
   const [rows, setRows] = useState(null)
   const [err, setErr] = useState('')
+  const [tab, setTab] = useState('all')
   const sup = isPlatformAdmin || role === 'super_user'
 
   useEffect(() => {
@@ -60,66 +89,76 @@ export default function Access() {
   if (!profile) return <div style={{ padding: 40, fontFamily: 'system-ui' }}>Φόρτωση...</div>
   if (!sup) return <Navigate to="/dashboard" replace />
 
+  const roleTxt = (u) => (ROLE[u.role] || u.role) + (u.is_platform_admin ? ' · Platform admin' : '') + (u.stores?.name ? ` · ${u.stores.name}` : '')
+  // Χρήστες του κοινού login για μία εφαρμογή
+  const appUsers = (app, key) => (rows || []).map((u) => ({ u, c: can(u, app) })).filter((x) => x.c !== 'no')
+    .map(({ u, c }) => [u.email, roleTxt(u), c === 'link' ? 'Μόνο με link' : 'Ναι', SEES[key](u)])
+  const MAIN = ['Χρήστης', 'Ρόλος', 'Πρόσβαση', 'Τι βλέπει']
+  const Wait = !rows ? <p>Φόρτωση…</p> : null
+
+  let body
+  if (tab === 'all') {
+    body = (<>
+      <div style={box}>
+        <h2 style={h2}>Όλοι οι χρήστες, σε όλες τις εφαρμογές</h2>
+        <p style={sub}>Ζωντανά από τη βάση. Ίδιοι χρήστες για My Business, F&B Manager, Gagarin, MTG, PNL.</p>
+        {err && <p style={{ color: '#b00020' }}>{err}</p>}
+        {Wait || (
+          <table style={{ borderCollapse: 'collapse', width: '100%' }}>
+            <thead><tr><th style={th}>Χρήστης</th><th style={th}>Ρόλος</th><th style={th}>Εταιρεία</th>{APPS.map(([k, n]) => <th key={k} style={th}>{n}</th>)}</tr></thead>
+            <tbody>{rows.map((u) => (
+              <tr key={u.email}>
+                <td style={{ ...td, fontWeight: 700 }}>{u.email}</td>
+                <td style={td}>{roleTxt(u)}</td>
+                <td style={td}>{u.companies?.name || '—'}</td>
+                {APPS.map(([k]) => { const m = MARK[can(u, k)]; return <td key={k} style={{ ...td, color: m[1], fontWeight: 700 }}>{m[0]}</td> })}
+              </tr>
+            ))}</tbody>
+          </table>
+        )}
+        <p style={{ ...sub, margin: '10px 0 0' }}>«Μόνο με link»: δεν έχει κάρτα στο μενού του, αλλά ανοίγει αν ξέρει τον σύνδεσμο.</p>
+      </div>
+      <div style={box}>
+        <h2 style={h2}>Χρήστες με δικό τους login</h2>
+        <p style={sub}>Events και Ημερήσια Χρηματορροή έχουν ξεχωριστούς χρήστες. Στιγμιότυπο 22/12/2026.</p>
+        <Table cols={['Εφαρμογή', 'Χρήστης', 'Ρόλος']} rows={[
+          ...EVENTS.filter((e) => e[1] > 0).map((e) => ['Events', `${e[1]} χρήστ${e[1] === 1 ? 'ης' : 'ες'}`, e[0]]),
+          ...CASH.map(([u, r]) => ['Χρηματορροή', u, r]),
+        ]} />
+      </div>
+    </>)
+  } else if (tab === 'fb') {
+    body = (<>
+      <div style={box}><h2 style={h2}>F&B Manager</h2><p style={sub}>Ποιος μπαίνει και τι ενότητες βλέπει, εφόσον το πακέτο της εταιρείας τις περιλαμβάνει.</p>{Wait || <Table cols={MAIN} rows={appUsers('fb', 'fb')} />}</div>
+      <div style={box}><h2 style={h2}>Τι βλέπει κάθε ρόλος</h2><Table cols={['Ρόλος', 'Ενότητες', 'Περιορισμοί']} rows={Object.keys(ROLE).map((r) => [ROLE[r], ROLE_MODULES[r] ? ROLE_MODULES[r].map((m) => MOD[m] || m).join(', ') : 'Όλες', { super_user: 'Κανένας', owner: 'Κανένας', store_manager: 'Μόνο το κατάστημά του', shift_manager: 'Μόνο το κατάστημά του, χωρίς κόστη και εξαγωγές', accounting: 'Μόνο ανάγνωση' }[r]])} /></div>
+    </>)
+  } else if (tab === 'fysiki') {
+    body = (<>
+      <div style={box}><h2 style={h2}>Events Φυσική μάρκα</h2><p style={sub}>Χρήστες του κοινού login (ζωντανά).</p>{Wait || <Table cols={MAIN} rows={appUsers('events', 'fysiki')} />}</div>
+      <div style={box}><h2 style={h2}>Login του Events</h2><p style={sub}>Η φυσική μάρκα χρησιμοποιεί τον Admin του Events. Οι χρήστες Ταμείο, Barman και Πελάτης δουλεύουν μόνο στην Ψηφιακή. Στιγμιότυπο 22/12/2026.</p><Table cols={['Ρόλος', 'Χρήστες', 'Τι βλέπει']} rows={EVENTS.slice(0, 1)} /></div>
+    </>)
+  } else if (tab === 'psifiaki') {
+    body = (<>
+      <div style={box}><h2 style={h2}>Events Ψηφιακή μάρκα</h2><p style={sub}>Χρήστες του κοινού login (ζωντανά): βλέπουν Events, Κλείσιμο (Ψηφιακό), Πορτοφόλι, Ταμείο, Μπαρ, Πελάτες.</p>{Wait || <Table cols={MAIN} rows={appUsers('events', 'fysiki').map((r) => [r[0], r[1], r[2], 'Events, Κλείσιμο (Ψηφιακό), Πορτοφόλι, Ταμείο Ψηφιακό, Μπαρ Ψηφιακό, Πελάτες'])} />}</div>
+      <div style={box}><h2 style={h2}>Χρήστες του Events (δικό τους login)</h2><p style={sub}>Στιγμιότυπο 22/12/2026.</p><Table cols={['Ρόλος', 'Χρήστες', 'Τι βλέπει']} rows={EVENTS} /><p style={{ ...sub, margin: '10px 0 0' }}>Οι 6 χρήστες «Ταμείο» έχουν το ίδιο username (Nikos): μάλλον διπλές δοκιμαστικές εγγραφές.</p></div>
+    </>)
+  } else if (tab === 'cash') {
+    body = (<div style={box}><h2 style={h2}>Ημερήσια Χρηματορροή</h2><p style={sub}>Δικό της login, ανεξάρτητο από τα υπόλοιπα. Στιγμιότυπο 22/12/2026.</p><Table cols={['Χρήστης', 'Ρόλος', 'Τι βλέπει']} rows={CASH} /></div>)
+  } else {
+    const N = { barman: 'Gagarin', mtg: 'MTG', pnl: 'PNL' }[tab]
+    body = (<div style={box}><h2 style={h2}>{N}</h2><p style={sub}>Ζωντανά από τη βάση.</p>{Wait || <Table cols={MAIN} rows={appUsers(tab, tab)} />}</div>)
+  }
+
   return (
     <div style={{ minHeight: '100vh', background: '#eef3fa', fontFamily: 'Manrope, system-ui, sans-serif', color: '#1b2a3d' }}>
       <div style={{ maxWidth: 1100, margin: '0 auto', padding: '24px 16px 60px' }}>
         <Link to="/" style={{ color: '#16407a', fontWeight: 700, textDecoration: 'none' }}>← My Business</Link>
         <h1 style={{ margin: '14px 0 4px', fontSize: 28, color: '#16407a' }}>Χρήστες & Πρόσβαση</h1>
-        <p style={{ margin: '0 0 20px', color: '#5b6b80' }}>Ποιος έχει πρόσβαση σε ποια εφαρμογή και τι βλέπει. Προβολή μόνο, δεν αλλάζει τίποτα από εδώ.</p>
-
-        <div style={box}>
-          <h2 style={h2}>My Business, F&B Manager, Gagarin, MTG, PNL</h2>
-          <p style={sub}>Ζωντανά από τη βάση. Ίδιοι χρήστες για όλες αυτές τις εφαρμογές.</p>
-          {err && <p style={{ color: '#b00020' }}>{err}</p>}
-          {!rows ? <p>Φόρτωση…</p> : (
-            <table style={{ borderCollapse: 'collapse', width: '100%' }}>
-              <thead><tr><th style={th}>Χρήστης</th><th style={th}>Ρόλος</th><th style={th}>Εταιρεία</th>{APPS.map(([k, n]) => <th key={k} style={th}>{n}</th>)}</tr></thead>
-              <tbody>{rows.map((u) => (
-                <tr key={u.email}>
-                  <td style={{ ...td, fontWeight: 700 }}>{u.email}</td>
-                  <td style={td}>{ROLE[u.role] || u.role}{u.is_platform_admin ? ' · Platform admin' : ''}{u.stores?.name ? ` · ${u.stores.name}` : ''}</td>
-                  <td style={td}>{u.companies?.name || '—'}</td>
-                  {APPS.map(([k]) => { const m = MARK[can(u, k)]; return <td key={k} style={{ ...td, color: m[1], fontWeight: 700 }}>{m[0]}</td> })}
-                </tr>
-              ))}</tbody>
-            </table>
-          )}
-          <p style={{ ...sub, margin: '10px 0 0' }}>«Μόνο με link»: δεν έχει κάρτα στο μενού του, αλλά ανοίγει αν ξέρει τον σύνδεσμο (Events, PNL).</p>
+        <p style={{ margin: '0 0 16px', color: '#5b6b80' }}>Ποιος έχει πρόσβαση σε ποια εφαρμογή και τι βλέπει. Προβολή μόνο, δεν αλλάζει τίποτα από εδώ.</p>
+        <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap', marginBottom: 18 }}>
+          {TABS.map(([k, n]) => <button key={k} style={pill(tab === k)} onClick={() => setTab(k)}>{n}</button>)}
         </div>
-
-        <div style={box}>
-          <h2 style={h2}>Τι βλέπει ο καθένας στο F&B Manager</h2>
-          <p style={sub}>Ανά ρόλο, εφόσον το πακέτο της εταιρείας περιλαμβάνει την ενότητα.</p>
-          <table style={{ borderCollapse: 'collapse', width: '100%' }}>
-            <thead><tr><th style={th}>Ρόλος</th><th style={th}>Ενότητες</th><th style={th}>Περιορισμοί</th></tr></thead>
-            <tbody>{Object.keys(ROLE).map((r) => (
-              <tr key={r}>
-                <td style={{ ...td, fontWeight: 700 }}>{ROLE[r]}</td>
-                <td style={td}>{ROLE_MODULES[r] ? ROLE_MODULES[r].map((m) => MOD[m] || m).join(', ') : 'Όλες'}</td>
-                <td style={td}>{{ super_user: 'Κανένας', owner: 'Κανένας', store_manager: 'Μόνο το κατάστημά του', shift_manager: 'Μόνο το κατάστημά του, χωρίς κόστη και εξαγωγές', accounting: 'Μόνο ανάγνωση' }[r]}</td>
-              </tr>
-            ))}</tbody>
-          </table>
-        </div>
-
-        <div style={box}>
-          <h2 style={h2}>Events (Φυσική και Ψηφιακή μάρκα)</h2>
-          <p style={sub}>Δικοί του χρήστες και σύνδεση, ξεχωριστά από τα παραπάνω. Στιγμιότυπο 22/12/2026.</p>
-          <table style={{ borderCollapse: 'collapse', width: '100%' }}>
-            <thead><tr><th style={th}>Ρόλος</th><th style={th}>Χρήστες</th><th style={th}>Τι βλέπει</th></tr></thead>
-            <tbody>{EVENTS.map(([r, n, d]) => <tr key={r}><td style={{ ...td, fontWeight: 700 }}>{r}</td><td style={td}>{n}</td><td style={td}>{d}</td></tr>)}</tbody>
-          </table>
-          <p style={{ ...sub, margin: '10px 0 0' }}>Οι 6 χρήστες «Ταμείο» έχουν το ίδιο username (Nikos): μάλλον διπλές δοκιμαστικές εγγραφές.</p>
-        </div>
-
-        <div style={box}>
-          <h2 style={h2}>Ημερήσια Χρηματορροή</h2>
-          <p style={sub}>Δικοί της χρήστες, ανεξάρτητα από όλα τα άλλα. Στιγμιότυπο 22/12/2026.</p>
-          <table style={{ borderCollapse: 'collapse', width: '100%' }}>
-            <thead><tr><th style={th}>Χρήστης</th><th style={th}>Ρόλος</th><th style={th}>Τι βλέπει</th></tr></thead>
-            <tbody>{CASH.map(([u, r, d]) => <tr key={u}><td style={{ ...td, fontWeight: 700 }}>{u}</td><td style={td}>{r}</td><td style={td}>{d}</td></tr>)}</tbody>
-          </table>
-        </div>
+        {body}
       </div>
     </div>
   )
