@@ -21,9 +21,8 @@ function can(u, app) {
   const own = sup || u.role === 'owner'
   if (app === 'hub' || app === 'access') return sup ? 'yes' : 'no'
   if (app === 'fb') return 'yes'
-  if (app === 'barman' || app === 'mtg') return own ? 'yes' : 'no'
+  if (app === 'barman' || app === 'mtg' || app === 'pnl') return sup ? 'yes' : 'no'
   if (app === 'events') return sup ? 'own' : 'no'
-  if (app === 'pnl') return sup ? 'yes' : 'link'
   return 'no'
 }
 const MARK = { own: ['Κάρτα + δικό login', '#16407a'], yes: ['Ναι', '#0a7a3d'], no: ['—', '#9a9a9a'], link: ['Μόνο με link', '#b36b00'] }
@@ -120,7 +119,7 @@ export default function Access() {
             ))}</tbody>
           </table>
         )}
-        <p style={{ ...sub, margin: '10px 0 0' }}>«Κάρτα + δικό login»: ανοίγει από το μενού και μετά ζητά τη δική του σύνδεση, με τους χρήστες του Events. «Μόνο με link»: δεν έχει κάρτα αλλά ανοίγει αν ξέρει τον σύνδεσμο.</p>
+        <p style={{ ...sub, margin: '10px 0 0' }}>«Κάρτα + δικό login»: ανοίγει από το μενού και μετά ζητά τη δική του σύνδεση, με τους χρήστες του Events.</p>
       </div>
       <div style={box}>
         <h2 style={h2}>Χρήστες με δικό τους login</h2>

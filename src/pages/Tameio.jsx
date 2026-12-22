@@ -15,7 +15,7 @@ export default function Tameio() {
   const { role, isPlatformAdmin, profile } = useAuth()
   const [html, setHtml] = useState(null)
   const canHub = isPlatformAdmin || role === 'super_user'
-  const allowed = canHub || role === 'owner'
+  const allowed = canHub
 
   useEffect(() => {
     window.__tameioBridge = {

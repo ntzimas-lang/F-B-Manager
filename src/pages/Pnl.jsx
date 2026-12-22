@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { Link } from 'react-router-dom'
+import { Link, Navigate } from 'react-router-dom'
 import { useAuth } from '../context/AuthContext'
 import './pnl.css'
 
@@ -28,6 +28,7 @@ export default function Pnl() {
   const { role, isPlatformAdmin, profile } = useAuth()
   const [v, set] = useState(FIELDS)
   if (!profile) return <div style={{ padding: 40, fontFamily: 'system-ui' }}>Φόρτωση...</div>
+  if (!(isPlatformAdmin || role === 'super_user')) return <Navigate to="/dashboard" replace />
   const n = (k) => { const x = parseFloat(v[k]); return isNaN(x) ? 0 : x }
   const coversYear = n('days') * n('covers')
   const food = coversYear * n('avgFood'), bev = coversYear * n('avgBev'), alc = coversYear * n('avgAlc')
