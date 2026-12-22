@@ -7,5 +7,6 @@ export const BUSINESS_APPS = [
   { id: 'barman', icon: 'Wine', title: 'Gagarin', desc: '5 πόστα μπαρ: πωλήσεις ανά πόστο και ανά ποσό, με ιστορικό ανά βραδιά', to: '/barman' },
   { id: 'paradosi', icon: 'Wallet', title: 'MTG', desc: 'Χαρτονομίσματα, κέρματα, μασουράκια, κάρτες και μετρητά χωρίς πάγιο', to: '/tameio' },
   { id: 'chrimatorroi', icon: 'Banknote', title: 'Ημερήσια Χρηματορροή', desc: 'Τζίρος, κάρτες, μετρητά, παραστατικά και σερβιτόροι ανά ημέρα', url: 'https://meek-chebakia-df0b5f.netlify.app', external: true },
+  { id: 'access', icon: 'Users', title: 'Χρήστες & Πρόσβαση', desc: 'Ποιος χρήστης έχει πρόσβαση σε ποια εφαρμογή και τι βλέπει', to: '/access' },
   { id: 'pnl', icon: 'Calculator', title: 'Εστιατόριο PNL', desc: 'P&L εστιατορίου με λειτουργικούς δείκτες', to: '/pnl' },
 ]
