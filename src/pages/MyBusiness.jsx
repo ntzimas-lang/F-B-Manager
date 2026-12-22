@@ -1,8 +1,8 @@
 import { useEffect, useState } from 'react'
 import { Link, Navigate, useParams } from 'react-router-dom'
 import { useAuth } from '../context/AuthContext'
-import { UtensilsCrossed, ClipboardList, Receipt, ChartColumn, CalendarDays, Calculator, Banknote, Wine, Wallet, LayoutGrid } from 'lucide-react'
-const ICONS = { Wallet, Wine, Banknote, UtensilsCrossed, ClipboardList, Receipt, ChartColumn, CalendarDays, Calculator }
+import { Users, UtensilsCrossed, ClipboardList, Receipt, ChartColumn, CalendarDays, Calculator, Banknote, Wine, Wallet, LayoutGrid } from 'lucide-react'
+const ICONS = { Users, Wallet, Wine, Banknote, UtensilsCrossed, ClipboardList, Receipt, ChartColumn, CalendarDays, Calculator }
 import { BUSINESS_APPS } from '../lib/businessApps'
 
 export default function MyBusiness() {
@@ -14,14 +14,14 @@ export default function MyBusiness() {
       <div className="hub-inner">
         <h1>My Business</h1>
         <p className="hub-sub">Οι εφαρμογές της δουλειάς μου σε ένα μέρος</p>
-        <style>{'.hub-dark{background:#1b2127 !important;border-color:#c99700 !important;color:#fff !important}.hub-dark h2{color:#fff !important}.hub-dark p{color:#c9d1d8 !important}.hub-dark .hub-ico{color:#ffd84a !important}'}</style>
+        <style>{'.hub-dark{background:#1b2127 !important;border-color:#c99700 !important;color:#fff !important}.hub-dark h2{color:#fff !important}.hub-dark p{color:#c9d1d8 !important}.hub-dark .hub-ico{color:#ffd84a !important}.hub-blue{background:#16407a !important;border-color:#7fb2ff !important;color:#fff !important}.hub-blue h2{color:#fff !important}.hub-blue p{color:#cfe1fb !important}.hub-blue .hub-ico{color:#9cc6ff !important}'}</style>
         <div className="hub-grid" style={{ alignItems: "stretch" }}>
           {(() => { const SMALL = { minHeight: 0, zoom: 0.55 }; const card = (a, small, pos) => {
             const body = (<><div className="hub-ico">{(() => { const I = ICONS[a.icon] || LayoutGrid; return <I size={34} strokeWidth={1.5} /> })()}</div><h2>{a.title}</h2><p>{a.desc}</p>{!a.to && !a.url && <span className="hub-soon">Σύντομα</span>}</>)
-            if (a.to) return <Link key={a.id} to={a.to} className={`hub-card${a.id === 'chrimatorroi' ? ' hub-dark' : ''}`} style={small ? SMALL : pos}>{body}</Link>
-            if (a.url && a.external) return <a key={a.id} href={a.url} target="_blank" rel="noreferrer" className={`hub-card${a.id === 'chrimatorroi' ? ' hub-dark' : ''}`} style={small ? SMALL : pos}>{body}</a>
-            if (a.url) return <Link key={a.id} to={`/app/${a.id}`} className={`hub-card${a.id === 'chrimatorroi' ? ' hub-dark' : ''}`} style={small ? SMALL : pos}>{body}</Link>
-            return <div key={a.id} className={`hub-card off${a.id === 'chrimatorroi' ? ' hub-dark' : ''}`} style={small ? SMALL : pos}>{body}</div>
+            if (a.to) return <Link key={a.id} to={a.to} className={`hub-card${a.id === 'chrimatorroi' ? ' hub-dark' : a.id === 'access' ? ' hub-blue' : ''}`} style={small ? SMALL : pos}>{body}</Link>
+            if (a.url && a.external) return <a key={a.id} href={a.url} target="_blank" rel="noreferrer" className={`hub-card${a.id === 'chrimatorroi' ? ' hub-dark' : a.id === 'access' ? ' hub-blue' : ''}`} style={small ? SMALL : pos}>{body}</a>
+            if (a.url) return <Link key={a.id} to={`/app/${a.id}`} className={`hub-card${a.id === 'chrimatorroi' ? ' hub-dark' : a.id === 'access' ? ' hub-blue' : ''}`} style={small ? SMALL : pos}>{body}</Link>
+            return <div key={a.id} className={`hub-card off${a.id === 'chrimatorroi' ? ' hub-dark' : a.id === 'access' ? ' hub-blue' : ''}`} style={small ? SMALL : pos}>{body}</div>
           }
           const find = (id) => BUSINESS_APPS.find((x) => x.id === id)
           const wide = typeof window !== 'undefined' && window.innerWidth >= 1000
@@ -31,7 +31,9 @@ export default function MyBusiness() {
             const out = BUSINESS_APPS.filter((x) => POS[x.id]).map((a) => card(a, false, { gridColumn: POS[a.id][0], gridRow: POS[a.id][1] }))
             const cash = find('chrimatorroi')
             if (cash) out.push(card(cash, false, { gridColumn: 4, gridRow: 1 }))
-            BUSINESS_APPS.filter((x) => !POS[x.id] && x.id !== 'chrimatorroi').forEach((a) => out.push(card(a, false, { gridRow: 3 })))
+            const acc = find('access')
+            if (acc) out.push(card(acc, false, { gridColumn: 4, gridRow: 2 }))
+            BUSINESS_APPS.filter((x) => !POS[x.id] && x.id !== 'chrimatorroi' && x.id !== 'access').forEach((a) => out.push(card(a, false, { gridRow: 3 })))
             return out
           }
           const out = BUSINESS_APPS.map((a) => card(a))
