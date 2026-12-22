@@ -22,10 +22,11 @@ function can(u, app) {
   if (app === 'hub' || app === 'access') return sup ? 'yes' : 'no'
   if (app === 'fb') return 'yes'
   if (app === 'barman' || app === 'mtg') return own ? 'yes' : 'no'
-  if (app === 'events' || app === 'pnl') return sup ? 'yes' : 'link'
+  if (app === 'events') return sup ? 'own' : 'no'
+  if (app === 'pnl') return sup ? 'yes' : 'link'
   return 'no'
 }
-const MARK = { yes: ['Ναι', '#0a7a3d'], no: ['—', '#9a9a9a'], link: ['Μόνο με link', '#b36b00'] }
+const MARK = { own: ['Κάρτα + δικό login', '#16407a'], yes: ['Ναι', '#0a7a3d'], no: ['—', '#9a9a9a'], link: ['Μόνο με link', '#b36b00'] }
 
 // Στιγμιότυπο 22/12/2026. Αυτές οι εφαρμογές έχουν δικά τους χρήστες σε ξεχωριστή βάση που δεν διαβάζεται από εδώ.
 const EVENTS = [
@@ -33,6 +34,10 @@ const EVENTS = [
   ['Ταμείο', 6, 'Μόνο «Ταμείο Ψηφιακό», μόνο events που του έχουν ανατεθεί'],
   ['Barman', 0, 'Μόνο «Μπαρ Ψηφιακό», μόνο events που του έχουν ανατεθεί'],
   ['Πελάτης', 0, 'Μόνο «Πορτοφόλι» (εγγραφή και υπόλοιπο)'],
+]
+const EV_USERS = [
+  ['ntzimas', 'Super User', 'Admin'],
+  ['Nikos', 'ΤΖΙΜΑΣ ΝΙΚΟΛΑΟΣ (και 5 παλιότερες εγγραφές)', 'Ταμείο'],
 ]
 const CASH = [
   ['ntzimas@gmail.com', 'Admin', 'Όλες οι ημέρες της εταιρείας Nuevo, με δικαιώματα διαχειριστή'],
@@ -116,13 +121,13 @@ export default function Access() {
             ))}</tbody>
           </table>
         )}
-        <p style={{ ...sub, margin: '10px 0 0' }}>«Μόνο με link»: δεν έχει κάρτα στο μενού του, αλλά ανοίγει αν ξέρει τον σύνδεσμο.</p>
+        <p style={{ ...sub, margin: '10px 0 0' }}>«Κάρτα + δικό login»: ανοίγει από το μενού και μετά ζητά τη δική του σύνδεση, με τους χρήστες του Events. «Μόνο με link»: δεν έχει κάρτα αλλά ανοίγει αν ξέρει τον σύνδεσμο.</p>
       </div>
       <div style={box}>
         <h2 style={h2}>Χρήστες με δικό τους login</h2>
         <p style={sub}>Events και Ημερήσια Χρηματορροή έχουν ξεχωριστούς χρήστες. Στιγμιότυπο 22/12/2026.</p>
         <Table cols={['Εφαρμογή', 'Χρήστης', 'Ρόλος']} rows={[
-          ...EVENTS.filter((e) => e[1] > 0).map((e) => ['Events', `${e[1]} χρήστ${e[1] === 1 ? 'ης' : 'ες'}`, e[0]]),
+          ...EV_USERS.map((e) => ['Events', e[0], e[2]]),
           ...CASH.map(([u, r]) => ['Χρηματορροή', u, r]),
         ]} />
       </div>
@@ -133,14 +138,14 @@ export default function Access() {
       <div style={box}><h2 style={h2}>Τι βλέπει κάθε ρόλος</h2><Table cols={['Ρόλος', 'Ενότητες', 'Περιορισμοί']} rows={Object.keys(ROLE).map((r) => [ROLE[r], ROLE_MODULES[r] ? ROLE_MODULES[r].map((m) => MOD[m] || m).join(', ') : 'Όλες', { super_user: 'Κανένας', owner: 'Κανένας', store_manager: 'Μόνο το κατάστημά του', shift_manager: 'Μόνο το κατάστημά του, χωρίς κόστη και εξαγωγές', accounting: 'Μόνο ανάγνωση' }[r]])} /></div>
     </>)
   } else if (tab === 'fysiki') {
-    body = (<>
-      <div style={box}><h2 style={h2}>Events Φυσική μάρκα</h2><p style={sub}>Χρήστες του κοινού login (ζωντανά).</p>{Wait || <Table cols={MAIN} rows={appUsers('events', 'fysiki')} />}</div>
-      <div style={box}><h2 style={h2}>Login του Events</h2><p style={sub}>Η φυσική μάρκα χρησιμοποιεί τον Admin του Events. Οι χρήστες Ταμείο, Barman και Πελάτης δουλεύουν μόνο στην Ψηφιακή. Στιγμιότυπο 22/12/2026.</p><Table cols={['Ρόλος', 'Χρήστες', 'Τι βλέπει']} rows={EVENTS.slice(0, 1)} /></div>
-    </>)
+    body = (<div style={box}><h2 style={h2}>Events Φυσική μάρκα</h2><p style={sub}>Το Events έχει δικό του login και δικούς του χρήστες, ξεχωριστά από τους υπόλοιπους. Στιγμιότυπο 22/12/2026. Ο χρήστης Admin βλέπει: Πίνακας Ελέγχου, Στοιχεία Εργαζομένων, Κλείσιμο Με/Χωρίς Μάρκες.</p><Table cols={['Χρήστης', 'Όνομα', 'Ρόλος', 'Τι βλέπει']} rows={[[EV_USERS[0][0], EV_USERS[0][1], 'Admin', 'Πίνακας Ελέγχου, Στοιχεία Εργαζομένων, Κλείσιμο Με/Χωρίς Μάρκες']]} /><p style={{ ...sub, margin: '10px 0 0' }}>Οι ρόλοι Ταμείο, Barman και Πελάτης δουλεύουν μόνο στην Ψηφιακή μάρκα.</p></div>)
   } else if (tab === 'psifiaki') {
     body = (<>
-      <div style={box}><h2 style={h2}>Events Ψηφιακή μάρκα</h2><p style={sub}>Χρήστες του κοινού login (ζωντανά): βλέπουν Events, Κλείσιμο (Ψηφιακό), Πορτοφόλι, Ταμείο, Μπαρ, Πελάτες.</p>{Wait || <Table cols={MAIN} rows={appUsers('events', 'fysiki').map((r) => [r[0], r[1], r[2], 'Events, Κλείσιμο (Ψηφιακό), Πορτοφόλι, Ταμείο Ψηφιακό, Μπαρ Ψηφιακό, Πελάτες'])} />}</div>
-      <div style={box}><h2 style={h2}>Χρήστες του Events (δικό τους login)</h2><p style={sub}>Στιγμιότυπο 22/12/2026.</p><Table cols={['Ρόλος', 'Χρήστες', 'Τι βλέπει']} rows={EVENTS} /><p style={{ ...sub, margin: '10px 0 0' }}>Οι 6 χρήστες «Ταμείο» έχουν το ίδιο username (Nikos): μάλλον διπλές δοκιμαστικές εγγραφές.</p></div>
+      <div style={box}><h2 style={h2}>Events Ψηφιακή μάρκα</h2><p style={sub}>Δικό της login και χρήστες. Στιγμιότυπο 22/12/2026.</p><Table cols={['Χρήστης', 'Όνομα', 'Ρόλος', 'Τι βλέπει']} rows={[
+        [EV_USERS[0][0], EV_USERS[0][1], 'Admin', 'Events, Κλείσιμο (Ψηφιακό), Πορτοφόλι, Ταμείο Ψηφιακό, Μπαρ Ψηφιακό, Πελάτες'],
+        [EV_USERS[1][0], EV_USERS[1][1], 'Ταμείο', 'Μόνο «Ταμείο Ψηφιακό», μόνο events που του έχουν ανατεθεί'],
+      ]} /><p style={{ ...sub, margin: '10px 0 0' }}>Οι 6 εγγραφές «Ταμείο» έχουν το ίδιο username (Nikos): μάλλον διπλές δοκιμαστικές. Δεν υπάρχουν χρήστες Barman ή Πελάτη.</p></div>
+      <div style={box}><h2 style={h2}>Τι βλέπει κάθε ρόλος</h2><Table cols={['Ρόλος', 'Χρήστες', 'Τι βλέπει']} rows={EVENTS} /></div>
     </>)
   } else if (tab === 'cash') {
     body = (<div style={box}><h2 style={h2}>Ημερήσια Χρηματορροή</h2><p style={sub}>Δικό της login, ανεξάρτητο από τα υπόλοιπα. Στιγμιότυπο 22/12/2026.</p><Table cols={['Χρήστης', 'Ρόλος', 'Τι βλέπει']} rows={CASH} /></div>)
